@@ -145,6 +145,7 @@ function loadSave() {
   try { SV = Object.assign(defSave(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { SV = defSave(); }
   for (const it of ITEMS) if (it.start && !SV.owned[it.id]) SV.owned[it.id] = 1;
   for (const s of SLOTS) if (!SV.equip[s.k] || !SV.owned[SV.equip[s.k]]) SV.equip[s.k] = ITEMS.find(i => i.slot === s.k && i.start).id;
+  migrateSave();
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) { } }
 
@@ -362,6 +363,23 @@ const ITEMS = [
   { id: 'h_star', slot: 'charm', name: 'ほしのかけら', rar: 1, mods: { bonus: 6 }, kind: 'star', desc: 'チップ+6%。' },
   { id: 'h_crown', slot: 'charm', name: 'ちいさな王冠', rar: 2, mods: { bonus: 10 }, kind: 'crown', desc: 'チップ+10%。' },
   { id: 'h_bunny', slot: 'charm', name: 'ネオンうさぎ', rar: 3, mods: { bonus: 15, assist: 1 }, kind: 'bunny', desc: 'チップ+15%。光る耳がかわいい。' },
+  // ---- 第4版：新しい本体（武器ガチャ） ----
+  { id: 'f_hornet', slot: 'frame', name: 'ホーネット', rar: 0, base: { rate: 9, spread: 3.4, kick: 3.8, stab: 44, mag: 24, reload: 1.1, assist: 2, crit: .28, bonus: 0, auto: 1 }, shape: 'smg', deco: 'fins', desc: '軽いフルオート。小さな的をばらまきで落とす。' },
+  { id: 'f_bulwark', slot: 'frame', name: 'ブルワーク', rar: 0, base: { rate: 4.5, spread: 1.8, kick: 6.5, stab: 48, mag: 20, reload: 1.25, assist: 4, crit: .30, bonus: 2 }, shape: 'block', deco: 'armor', desc: '装甲つきの重い本体。当たり判定が広い。' },
+  { id: 'f_raptor', slot: 'frame', name: 'ラプター', rar: 1, base: { rate: 5, spread: .8, kick: 5.6, stab: 42, mag: 14, reload: 1.15, assist: 3, crit: .42, bonus: 0 }, shape: 'rifle', deco: 'spine', desc: '中距離の名手。正確で、頭を狙いやすい。' },
+  { id: 'f_mirage', slot: 'frame', name: 'ミラージュ', rar: 1, base: { rate: 8, spread: 2.4, kick: 3, stab: 54, mag: 24, reload: 1.0, assist: 7, crit: .30, bonus: 4 }, shape: 'blaster', deco: 'twinglow', desc: '光がゆらめくブラスター。当たり判定がとても広い。' },
+  { id: 'f_tempest', slot: 'frame', name: 'テンペスト', rar: 2, base: { rate: 13, spread: 3, kick: 2.6, stab: 58, mag: 36, reload: .95, assist: 4, crit: .30, bonus: 4, auto: 1 }, shape: 'smg', deco: 'blade', desc: '嵐のような連射。反動も小さい。' },
+  { id: 'f_valkyrie', slot: 'frame', name: 'ヴァルキリー', rar: 3, base: { rate: 10, spread: .8, kick: 2.6, stab: 66, mag: 32, reload: .85, assist: 7, crit: .44, bonus: 12, auto: 1 }, shape: 'stella', deco: 'halo', desc: '戦乙女の名をもつ本体。すべてが最高クラス。' },
+  // ---- 第4版：ミッションでしか手に入らない限定品 ----
+  { id: 'f_eclipse', slot: 'frame', name: 'エクリプス', rar: 3, excl: 1, base: { rate: 5.5, spread: .3, kick: 4.6, stab: 60, mag: 16, reload: .95, assist: 6, crit: .55, bonus: 15 }, shape: 'rifle', deco: 'halo', desc: '【限定】日蝕の名をもつ精密な本体。中心をほとんど外さない。' },
+  { id: 'f_phantom', slot: 'frame', name: 'ファントム', rar: 3, excl: 1, base: { rate: 14, spread: 1.6, kick: 2.2, stab: 70, mag: 40, reload: .8, assist: 7, crit: .36, bonus: 15, auto: 1 }, shape: 'compact', deco: 'blade', desc: '【限定】亡霊のように速いフルオート。' },
+  { id: 'b_hyper', slot: 'barrel', name: 'ハイパーレール', rar: 3, excl: 1, mods: { spread: -1.8, assist: 4, crit: .07, rate: 1.5 }, len: 118, kind: 'rail', desc: '【限定】クレー射撃を極めた人のレール。' },
+  { id: 's_hawk', slot: 'sight', name: 'ホークアイ', rar: 3, excl: 1, mods: { assist: 6, crit: .1, spread: -.6 }, cross: 'oracle', kind: 'oracle', desc: '【限定】鷹の目。遠くの的も中心がよく見える。' },
+  { id: 'z_phoenix', slot: 'muzzle', name: 'フェニックス', rar: 3, excl: 1, mods: { rate: 1.5, assist: 3, bonus: 8 }, kind: 'dragon', desc: '【限定】不死鳥の炎。' },
+  { id: 'c_inferno', slot: 'skin', name: 'インフェルノ', rar: 3, excl: 1, mods: { bonus: 10 }, pal: { base: '#2a0d08', dark: '#120402', accent: '#ffb02e', glow: '#ff5a1a', metal: '#ffcf8a', pat: 'flame' }, desc: '【限定】燃えさかる炎のもよう。' },
+  { id: 'c_aurora', slot: 'skin', name: 'オーロラ', rar: 3, excl: 1, mods: { bonus: 10 }, pal: { base: '#0b2a3a', dark: '#04121b', accent: '#b8fff0', glow: '#59ffc8', metal: '#bdf7ff', pat: 'aurora' }, desc: '【限定】夜空にゆれる光のカーテン。' },
+  { id: 'c_champion', slot: 'skin', name: 'チャンピオン', rar: 3, excl: 1, mods: { bonus: 15 }, pal: { base: '#16181f', dark: '#08090c', accent: '#ffd447', glow: '#ffd447', metal: '#ffe9a0', pat: 'circuit' }, desc: '【限定】すべてを制した人の、黒と金の回路。' },
+  { id: 'e_meteor', slot: 'fx', name: 'メテオ', rar: 3, excl: 1, mods: { assist: 1, bonus: 6 }, fx: 'firework', col: '#ff8a3a', desc: '【限定】当てるたびに流れ星が降る。' },
 ];
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const MAXLV = 5;
@@ -403,38 +421,53 @@ const STATBARS = [
 // kind: popup=室内でポップアップする的 / sniper=屋外で遠くの的をスコープで狙う
 const MODES = [
   // ---- 訓練 ----
-  { k: 'warm', grp: 'train', kind: 'popup', code: 'OP-01', name: 'ウォームアップ', sub: 'WARM UP', time: 30, size: 1.25, life: 2.8, sim: 2, dist: [6, 14], spd: [.8, 1.6], chip: 1, ceil: .2, rankS: 9000, rankA: 5500, rankB: 2800,
+  { k: 'warm', grp: 'train', kind: 'popup', code: 'OP-01', name: 'ウォームアップ', sub: 'WARM UP', time: 30, size: 1.25, life: 2.8, sim: 2, dist: [6, 14], spd: [.8, 1.6], chip: 1, ceil: .2, rankS: 9000, rankA: 5000, rankB: 2200,
     types: { bull: 46, sil: 20, small: 6, mover: 8, gold: 3, clock: 4, balloon: 8, can: 5 }, hostage: 0,
     track: [[8, 'chip', 40], [16, 'chip', 60], [24, 'ticket', 1], [32, 'chip', 100], [40, 'ticket', 1]], desc: '近くに大きめの的。30秒で手ならし。' },
-  { k: 'std', grp: 'train', kind: 'popup', code: 'OP-02', name: 'ポップアップ', sub: 'POP-UP', time: 60, size: 1, life: 2.2, sim: 3, dist: [7, 24], spd: [1.2, 2.6], chip: 2, ceil: .3, rankS: 20000, rankA: 12000, rankB: 6000,
+  { k: 'std', grp: 'train', kind: 'popup', code: 'OP-02', name: 'ポップアップ', sub: 'POP-UP', time: 60, size: 1, life: 2.2, sim: 3, dist: [7, 24], spd: [1.2, 2.6], chip: 2, ceil: .3, rankS: 15000, rankA: 8000, rankB: 3500,
     types: { bull: 22, sil: 20, small: 8, mover: 10, gold: 4, clock: 4, steel: 6, balloon: 7, can: 6, drone: 5, barrel: 4, chest: 3 }, hostage: 9,
     track: [[10, 'chip', 50], [25, 'chip', 100], [40, 'ticket', 1], [55, 'chip', 200], [70, 'ticket', 1], [85, 'chip', 300], [100, 'ticket', 3]], desc: '床からも天井からも的が出る。民間人は撃たないで。' },
-  { k: 'hard', grp: 'train', kind: 'popup', code: 'OP-03', name: 'ハード', sub: 'HARD', time: 60, size: .8, life: 1.6, sim: 3, dist: [9, 30], spd: [2, 3.6], chip: 3, ceil: .35, rankS: 18000, rankA: 10000, rankB: 5000,
+  { k: 'hard', grp: 'train', kind: 'popup', code: 'OP-03', name: 'ハード', sub: 'HARD', time: 60, size: .8, life: 1.6, sim: 3, dist: [9, 30], spd: [2, 3.6], chip: 3, ceil: .35, rankS: 16000, rankA: 8500, rankB: 3500,
     types: { bull: 20, sil: 22, small: 12, mover: 12, gold: 5, clock: 4, steel: 6, balloon: 5, can: 4, drone: 7, barrel: 3, chest: 2 }, hostage: 13,
     track: [[10, 'chip', 80], [25, 'chip', 150], [40, 'ticket', 1], [55, 'chip', 300], [70, 'ticket', 2], [85, 'chip', 400], [100, 'ticket', 5]], desc: '小さく、遠く、速い。報酬は大きい。' },
-  { k: 'battle', grp: 'train', kind: 'battle', code: 'OP-04', name: '戦場', sub: 'WARZONE', time: 60, size: 1, life: 2.4, sim: 3, dist: [12, 70], spd: [1.5, 3], chip: 3, rankS: 30000, rankA: 18000, rankB: 9000,
+  { k: 'battle', grp: 'train', kind: 'battle', code: 'OP-04', name: '戦場', sub: 'WARZONE', time: 60, size: 1, life: 2.4, sim: 3, dist: [12, 70], spd: [1.5, 3], chip: 3, rankS: 60000, rankA: 32000, rankB: 14000,
     types: { enemy: 60, drone: 10, barrel: 8, chest: 4, gold: 4, clock: 4 }, hostage: 12,
     track: [[10, 'chip', 60], [25, 'chip', 120], [40, 'ticket', 1], [55, 'chip', 250], [70, 'ticket', 2], [85, 'chip', 350], [100, 'ticket', 4]], desc: '崩れた街で、窓や土のうの陰から敵の的が出る。' },
-  { k: 'sniper', grp: 'train', kind: 'sniper', code: 'OP-05', name: 'スナイパー', sub: 'SNIPER', time: 90, size: 1, life: 9, sim: 2, dist: [80, 420], spd: [.6, 1.4], chip: 6, rankS: 14000, rankA: 8000, rankB: 3500,
+  { k: 'sniper', grp: 'train', kind: 'sniper', code: 'OP-05', name: 'スナイパー', sub: 'SNIPER', time: 90, size: 1, life: 9, sim: 2, dist: [80, 420], spd: [.6, 1.4], chip: 6, rankS: 13500, rankA: 7500, rankB: 3000,
     types: { gong: 45, sil: 30, mover: 15, gold: 6, clock: 4 }, hostage: 0,
     track: [[3, 'chip', 60], [6, 'chip', 100], [10, 'ticket', 1], [15, 'chip', 200], [20, 'ticket', 1], [25, 'chip', 300], [30, 'ticket', 3]], desc: 'スコープで遠くの的を狙う。遠いほど弾が落ちる。' },
+  // ---- 応用（第4版） ----
+  { k: 'night', grp: 'adv', kind: 'battle', night: 1, code: 'OP-06', name: '夜間戦闘', sub: 'NIGHT RAID', time: 60, size: 1, life: 2.8, sim: 3, dist: [12, 70], spd: [1.5, 3], chip: 4, rankS: 48000, rankA: 26000, rankB: 11000,
+    types: { enemy: 62, drone: 10, barrel: 8, chest: 4, gold: 4, clock: 4 }, hostage: 12,
+    track: [[10, 'chip', 80], [25, 'chip', 150], [40, 'ticket', 1], [55, 'chip', 300], [70, 'ticket', 2], [85, 'chip', 400], [100, 'ticket', 4]], desc: '夜の街。ライトの光と炎のあかりで敵を探す。' },
+  { k: 'moving', grp: 'adv', kind: 'popup', move: 1, code: 'OP-07', name: '移動標的', sub: 'MOVING', time: 60, size: 1, life: 3.2, sim: 3, dist: [8, 26], spd: [1.6, 3.4], chip: 3, ceil: .25, rankS: 34000, rankA: 18000, rankB: 7500,
+    types: { bull: 26, sil: 24, mover: 20, gold: 6, clock: 4, drone: 12, balloon: 8 }, hostage: 8,
+    track: [[10, 'chip', 60], [25, 'chip', 120], [40, 'ticket', 1], [55, 'chip', 250], [70, 'ticket', 2], [85, 'chip', 350], [100, 'ticket', 3]], desc: 'すべての的が左右に動く。先読みして撃つ。' },
+  { k: 'wind', grp: 'adv', kind: 'sniper', wind: 1, code: 'OP-08', name: '強風スナイパー', sub: 'CROSSWIND', time: 90, size: 1, life: 9, sim: 2, dist: [80, 420], spd: [.6, 1.4], chip: 8, rankS: 13500, rankA: 7500, rankB: 3000,
+    types: { gong: 45, sil: 30, mover: 15, gold: 6, clock: 4 }, hostage: 0,
+    track: [[3, 'chip', 80], [6, 'chip', 150], [10, 'ticket', 1], [15, 'chip', 300], [20, 'ticket', 2], [25, 'chip', 400], [30, 'ticket', 3]], desc: '横風で弾が流れる。風の向きと強さを読んで撃つ。' },
+  { k: 'survival', grp: 'adv', kind: 'popup', surv: 1, code: 'OP-09', name: 'サバイバル', sub: 'SURVIVAL', time: 20, size: 1, life: 2.6, sim: 3, dist: [7, 24], spd: [1.2, 2.6], chip: 2, ceil: .3, rankS: 60000, rankA: 30000, rankB: 12000,
+    types: { bull: 26, sil: 22, small: 8, mover: 10, gold: 4, clock: 8, steel: 4, balloon: 6, can: 4, drone: 5, barrel: 3 }, hostage: 8,
+    track: [[20, 'chip', 60], [50, 'chip', 150], [80, 'ticket', 1], [120, 'chip', 300], [160, 'ticket', 2], [220, 'chip', 500], [300, 'ticket', 4]], desc: '当てると時間がふえ、見のがすと減る。終わりはなし、どこまで続くか。' },
   // ---- ミニゲーム ----
   { k: 'skeet', grp: 'mini', kind: 'skeet', code: 'MG-01', name: 'クレー射撃', sub: 'SKEET', time: 75, clays: 25, chip: 4, rankS: 7500, rankA: 5000, rankB: 2500,
     track: [[5, 'chip', 50], [10, 'chip', 100], [15, 'ticket', 1], [20, 'chip', 200], [25, 'ticket', 2]], desc: '左右から飛び出すお皿を撃ち落とす。全25枚。' },
-  { k: 'juggle', grp: 'mini', kind: 'juggle', code: 'MG-02', name: '缶ジャグリング', sub: 'CAN JUGGLE', time: 40, chip: 3, rankS: 6000, rankA: 3500, rankB: 1500,
+  { k: 'juggle', grp: 'mini', kind: 'juggle', code: 'MG-02', name: '缶ジャグリング', sub: 'CAN JUGGLE', time: 40, chip: 3, rankS: 4500, rankA: 2500, rankB: 1000,
     track: [[5, 'chip', 40], [12, 'chip', 80], [20, 'ticket', 1], [30, 'chip', 150], [40, 'ticket', 2]], desc: '撃つと缶が跳ねる。落とさずに当て続けよう。' },
   { k: 'quick', grp: 'mini', kind: 'quick', code: 'MG-03', name: '早撃ち', sub: 'QUICK DRAW', time: 999, rounds: 10, chip: 10, rankS: 11000, rankA: 8000, rankB: 5000,
     track: [[3, 'chip', 50], [6, 'chip', 100], [8, 'ticket', 1], [10, 'ticket', 1]], desc: '合図で出る的をすばやく撃つ。全10回の反応速度。' },
-  { k: 'balloon', grp: 'mini', kind: 'balloon', code: 'MG-04', name: '風船割り', sub: 'BALLOON', time: 45, chip: 2, rankS: 12000, rankA: 7000, rankB: 3500,
+  { k: 'balloon', grp: 'mini', kind: 'balloon', code: 'MG-04', name: '風船割り', sub: 'BALLOON', time: 45, chip: 2, rankS: 8000, rankA: 4500, rankB: 2000,
     track: [[10, 'chip', 50], [20, 'chip', 100], [30, 'ticket', 1], [45, 'chip', 200], [60, 'ticket', 2]], desc: '指示された色の風船だけを割る。色は途中で変わる。' },
 ];
 // 銃の名前：「型番 ー 二つ名」
 const GUNCODE = {
   f_sparrow: ['SPR-9', 'スパロウ', '暁の'], f_block: ['BLK-45', 'ブロック', '鉄壁の'], f_volt: ['VX-11', 'ヴォルト', '雷鳴の'],
   f_lance: ['LNC-308', 'ランス', '一閃の'], f_nova: ['NV-7', 'ノヴァ', '超新星'], f_stella: ['ST-0', 'ステラ', '星詠みの'],
+  f_hornet: ['HNT-5', 'ホーネット', '蜂鳴の'], f_bulwark: ['BWK-12', 'ブルワーク', '不動の'], f_raptor: ['RPT-762', 'ラプター', '猛禽の'], f_mirage: ['MRG-3', 'ミラージュ', '蜃気楼の'],
+  f_tempest: ['TMP-X', 'テンペスト', '嵐の'], f_valkyrie: ['VLK-01', 'ヴァルキリー', '戦乙女'], f_eclipse: ['ECL-00', 'エクリプス', '日蝕の'], f_phantom: ['PHT-13', 'ファントム', '亡霊の'],
 };
 const BARREL_SFX = { std: '', short: 'C', long: 'L', heavy: 'H', twin: 'T', rail: 'R' };
-const SKIN_EPI = { c_graphite: '', c_mint: 'ミント色の', c_straw: '苺色の', c_sky: '蒼穹の', c_midnight: '真夜中の', c_camo: '迷彩の', c_carbon: '漆黒の', c_sakura: '桜吹雪の', c_gold: '黄金の', c_holo: '虹色の', c_galaxy: '銀河の' };
+const SKIN_EPI = { c_graphite: '', c_mint: 'ミント色の', c_straw: '苺色の', c_sky: '蒼穹の', c_midnight: '真夜中の', c_camo: '迷彩の', c_carbon: '漆黒の', c_sakura: '桜吹雪の', c_gold: '黄金の', c_holo: '虹色の', c_galaxy: '銀河の', c_inferno: '業火の', c_aurora: '極光の', c_champion: '覇者の' };
 const PART_CODE = {
   b_std: 'BR-14', b_short: 'BR-08C', b_long: 'BR-24L', b_heavy: 'BR-16H', b_twin: 'BR-15T', b_rail: 'RG-20',
   s_iron: 'IS-1', s_dot: 'RD-2', s_holo: 'HX-3', s_scope: 'SC-6', s_smart: 'AI-9', s_oracle: 'OR-12',
@@ -442,6 +475,7 @@ const PART_CODE = {
   k_none: '---', k_light: 'SK-L', k_solid: 'SK-S', k_gyro: 'GY-3', k_wing: 'WG-X',
   g_std: 'GP-1', g_rubber: 'GP-R', g_angle: 'FG-A', g_vert: 'FG-V', g_paw: 'NK-22',
   z_none: '---', z_comp: 'CP-3', z_supp: 'SP-17', z_boost: 'BS-5', z_dragon: 'DG-88',
+  b_hyper: 'HR-30X', s_hawk: 'HK-16', z_phoenix: 'PX-99',
 };
 function itemCode(it) { return it.slot === 'frame' ? GUNCODE[it.id][0] : PART_CODE[it.id] || ''; }
 function gunName(eq) {
@@ -452,6 +486,116 @@ function gunName(eq) {
   return { model, title, def, full: model + ' ー ' + title };
 }
 const GACHA_COST1 = 150, GACHA_COST10 = 1500, PITY = 30;
+
+// ============================================================
+//  第4版：レート・ミッション・統計・3つのガチャ
+// ============================================================
+// セーブに足した項目（古いセーブもそのまま読める）
+function migrateSave() {
+  if (SV.wt == null) SV.wt = 1; // 武器チケット（はじめに1枚）
+  SV.pityB = Object.assign({ weapon: 0, custom: SV.pity || 0, skin: 0 }, SV.pityB || {});
+  SV.st = Object.assign({ shots: 0, hits: SV.totalHits || 0, heads: 0, rounds: SV.rounds || 0, pulls: SV.pulls || 0, combo: 0, longest: 0, playSec: 0, survive: 0 }, SV.st || {});
+  if (SV.rate == null) SV.rate = 1000;
+  SV.rateMax = Math.max(SV.rateMax || 0, SV.rate);
+  SV.mdone = SV.mdone || {}; SV.mclaim = SV.mclaim || {}; SV.ach = SV.ach || {};
+  if (SV.rateTier == null) SV.rateTier = tierOf(SV.rate).key;
+  if (SV.rateTier < tierOf(SV.rateMax).key && SV.rateTier < 1000 && tierOf(SV.rateMax).i > 0) SV.rateTier = tierOf(SV.rateMax).key; // 段位の記録を key でそろえる
+}
+// ---- レート（上限なし） ----
+const TIERS = [[0, 'ブロンズ', 'BRONZE', '#d0905e'], [1100, 'シルバー', 'SILVER', '#c8d2e0'], [1250, 'ゴールド', 'GOLD', '#ffd447'], [1450, 'プラチナ', 'PLATINUM', '#7ff7e0'], [1700, 'ダイヤ', 'DIAMOND', '#7fb8ff'], [2000, 'マスター', 'MASTER', '#ff7de9'], [2400, 'レジェンド', 'LEGEND', '#ff5a4a']];
+function tierOf(r) {
+  let i = 0; for (let k = 0; k < TIERS.length; k++) if (r >= TIERS[k][0]) i = k;
+  const t = TIERS[i], lv = i === TIERS.length - 1 ? Math.floor((r - 2400) / 200) + 1 : 0; // レジェンドは200ごとに★が増える（上限なし）
+  const next = i < TIERS.length - 1 ? TIERS[i + 1][0] : 2400 + lv * 200;
+  const prev = i < TIERS.length - 1 ? t[0] : 2400 + (lv - 1) * 200;
+  return { i, key: i * 1000 + lv, jp: t[1] + (lv ? ' ★' + lv : ''), en: t[2] + (lv ? ' ' + lv : ''), col: t[3], next, prev };
+}
+function rateDelta(mode, score, rank) {
+  const perf = score / mode.rankA, exp = .55 + (SV.rate - 1000) / 1600;
+  let d = Math.round((perf - exp) * 60);
+  d = clamp(d, -25, 80); if (rank === 'S') d += 5;
+  if (d < 0 && SV.rate < 1100) d = Math.round(d / 2);
+  return d;
+}
+function tierIcon(x, y, r, tr) {
+  X.save(); X.translate(x, y);
+  X.fillStyle = tr.col; X.beginPath(); X.moveTo(0, -r); X.lineTo(r * .9, -r * .45); X.lineTo(r * .9, r * .45); X.lineTo(0, r); X.lineTo(-r * .9, r * .45); X.lineTo(-r * .9, -r * .45); X.closePath(); X.fill();
+  X.fillStyle = 'rgba(0,0,0,.35)'; X.beginPath(); X.moveTo(0, -r * .55); X.lineTo(r * .5, -r * .25); X.lineTo(r * .5, r * .25); X.lineTo(0, r * .55); X.lineTo(-r * .5, r * .25); X.lineTo(-r * .5, -r * .25); X.closePath(); X.fill();
+  X.fillStyle = '#fff'; const n = Math.min(4, Math.floor(tr.i / 2) + 1); for (let k = 0; k < n; k++) { X.beginPath(); X.arc((k - (n - 1) / 2) * r * .3, 0, r * .09, 0, 7); X.fill(); }
+  X.restore();
+}
+
+// ---- 報酬 ----
+function giveReward(rw) {
+  if (rw.chips) SV.chips += rw.chips;
+  if (rw.tickets) SV.tickets += rw.tickets;
+  if (rw.wt) SV.wt += rw.wt;
+  if (rw.item) { const lv = SV.owned[rw.item] || 0; SV.owned[rw.item] = Math.min(MAXLV, lv + 1); }
+}
+function rewardText(rw) {
+  const a = []; if (rw.chips) a.push('チップ' + fmt(rw.chips)); if (rw.tickets) a.push('チケット' + rw.tickets + '枚'); if (rw.wt) a.push('武器チケット' + rw.wt + '枚');
+  if (rw.item) a.push('限定' + SLOTNAME[ITEM[rw.item].slot] + '「' + ITEM[rw.item].name + '」'); return a.join('・');
+}
+
+// ---- ミッション（1回のプレイで条件を満たすと達成。受け取りで報酬） ----
+// r: プレイの結果（mode, rank, score, hits, acc, bombs, heads, longest, broke, jbest, qavg, qfouls, wrong, survSec）
+const MISSIONS = [
+  { id: 'n1', tier: 1, mode: 'warm', title: 'ウォームアップでランクA以上', check: r => r.mode.k === 'warm' && 'SA'.includes(r.rank), reward: { tickets: 2 } },
+  { id: 'n2', tier: 1, mode: 'std', title: 'ポップアップで50ヒット', check: r => r.mode.k === 'std' && r.hits >= 50, reward: { chips: 300 } },
+  { id: 'n3', tier: 1, mode: 'battle', title: '戦場でヘッドショット10回', check: r => r.mode.k === 'battle' && r.heads >= 10, reward: { tickets: 2 } },
+  { id: 'n4', tier: 1, mode: 'sniper', title: 'スナイパーで300m以上に命中', check: r => r.mode.k === 'sniper' && r.longest >= 300, reward: { chips: 300 } },
+  { id: 'n5', tier: 1, mode: 'skeet', title: 'クレー射撃で20枚以上', check: r => r.mode.k === 'skeet' && r.broke >= 20, reward: { tickets: 2 } },
+  { id: 'n6', tier: 1, mode: 'quick', title: '早撃ちで平均400ms以下', check: r => r.mode.k === 'quick' && r.qavg > 0 && r.qavg <= 400 && r.hits >= 8, reward: { chips: 300 } },
+  { id: 'n7', tier: 1, mode: 'juggle', title: '缶ジャグリングで8連続', check: r => r.mode.k === 'juggle' && r.jbest >= 8, reward: { tickets: 2 } },
+  { id: 'n8', tier: 1, mode: 'balloon', title: '風船割りで、ちがう色0回のまま30ヒット', check: r => r.mode.k === 'balloon' && r.wrong === 0 && r.hits >= 30, reward: { chips: 300 } },
+  { id: 'n9', tier: 1, mode: 'moving', title: '移動標的で40ヒット', check: r => r.mode.k === 'moving' && r.hits >= 40, reward: { tickets: 2 } },
+  { id: 'h1', tier: 2, mode: 'hard', title: 'ハードでランクS', check: r => r.mode.k === 'hard' && r.rank === 'S', reward: { wt: 1 } },
+  { id: 'h2', tier: 2, mode: 'battle', title: '戦場で民間人を撃たずに80ヒット', check: r => r.mode.k === 'battle' && r.bombs === 0 && r.hits >= 80, reward: { wt: 1 } },
+  { id: 'h3', tier: 2, mode: 'sniper', title: 'スナイパーで命中率90%以上・20ヒット', check: r => r.mode.k === 'sniper' && r.acc >= .9 && r.hits >= 20, reward: { wt: 1 } },
+  { id: 'h4', tier: 2, mode: 'night', title: '夜間戦闘でランクA以上', check: r => r.mode.k === 'night' && 'SA'.includes(r.rank), reward: { wt: 1 } },
+  { id: 'h5', tier: 2, mode: 'survival', title: 'サバイバルで90秒生き残る', check: r => r.mode.k === 'survival' && r.survSec >= 90, reward: { wt: 1 } },
+  { id: 'h6', tier: 2, mode: 'quick', title: '早撃ちで平均300ms以下・フライング0', check: r => r.mode.k === 'quick' && r.qavg > 0 && r.qavg <= 300 && r.qfouls === 0 && r.hits >= 9, reward: { wt: 1 } },
+  { id: 'h7', tier: 2, mode: 'wind', title: '強風スナイパーで15ヒット', check: r => r.mode.k === 'wind' && r.hits >= 15, reward: { wt: 1 } },
+  { id: 'x1', tier: 3, mode: 'wind', title: '強風スナイパーでランクS', check: r => r.mode.k === 'wind' && r.rank === 'S', reward: { item: 'f_eclipse' } },
+  { id: 'x2', tier: 3, mode: 'battle', title: '戦場でランクS・命中率85%以上', check: r => r.mode.k === 'battle' && r.rank === 'S' && r.acc >= .85, reward: { item: 'f_phantom' } },
+  { id: 'x3', tier: 3, mode: 'hard', title: 'ハードで100ヒット', check: r => r.mode.k === 'hard' && r.hits >= 100, reward: { item: 'c_inferno' } },
+  { id: 'x4', tier: 3, mode: 'juggle', title: '缶ジャグリングで20連続', check: r => r.mode.k === 'juggle' && r.jbest >= 20, reward: { item: 'z_phoenix' } },
+  { id: 'x5', tier: 3, mode: 'skeet', title: 'クレー射撃で25枚すべて', check: r => r.mode.k === 'skeet' && r.broke >= 25, reward: { item: 's_hawk' } },
+  { id: 'x6', tier: 3, mode: 'moving', title: '移動標的で命中率95%以上・ランクA以上', check: r => r.mode.k === 'moving' && r.acc >= .95 && 'SA'.includes(r.rank), reward: { item: 'b_hyper' } },
+  { id: 'x7', tier: 3, mode: 'survival', title: 'サバイバルで180秒生き残る', check: r => r.mode.k === 'survival' && r.survSec >= 180, reward: { item: 'c_aurora' } },
+  { id: 'x8', tier: 3, mode: null, title: 'レート2000に届く', check: () => SV.rate >= 2000, reward: { item: 'e_meteor' } },
+  { id: 'x9', tier: 3, mode: null, title: '訓練と応用の9作戦すべてでランクS', check: () => MODES.filter(m => m.grp !== 'mini').every(m => SV.best[m.k] && SV.best[m.k].score >= m.rankS), reward: { item: 'c_champion' } },
+];
+function checkMissions(r) {
+  const got = [];
+  for (const m of MISSIONS) if (!SV.mdone[m.id]) { let ok = false; try { ok = m.check(r || {}); } catch (e) { } if (ok) { SV.mdone[m.id] = 1; got.push(m); } }
+  return got;
+}
+function missionsReady() { return MISSIONS.filter(m => SV.mdone[m.id] && !SV.mclaim[m.id]).length; }
+
+// ---- 統計と統計の報酬 ----
+function collectionCount() { return ITEMS.filter(i => SV.owned[i.id]).length; }
+const ACH = [
+  { k: 'shots', name: '撃った弾', unit: '発', get: () => SV.st.shots, tiers: [[1000, { chips: 300 }], [5000, { tickets: 3 }], [20000, { wt: 1 }], [50000, { wt: 2 }], [100000, { wt: 3 }]] },
+  { k: 'hits', name: '当てた的', unit: '個', get: () => SV.totalHits, tiers: [[500, { chips: 300 }], [2000, { tickets: 3 }], [8000, { wt: 1 }], [25000, { wt: 2 }], [60000, { wt: 3 }]] },
+  { k: 'heads', name: 'ヘッドショット・クリティカル', unit: '回', get: () => SV.st.heads, tiers: [[50, { chips: 200 }], [300, { tickets: 3 }], [1000, { wt: 1 }], [3000, { wt: 2 }]] },
+  { k: 'collect', name: '集めたコレクション', unit: '種', get: () => collectionCount(), tiers: [[20, { tickets: 2 }], [35, { wt: 1 }], [50, { wt: 1 }], [65, { wt: 2 }]] },
+  { k: 'rounds', name: '遊んだ回数', unit: '回', get: () => SV.st.rounds, tiers: [[10, { chips: 200 }], [50, { tickets: 3 }], [150, { wt: 1 }], [400, { wt: 2 }]] },
+  { k: 'pulls', name: 'ガチャを引いた回数', unit: '回', get: () => SV.st.pulls, tiers: [[30, { chips: 300 }], [100, { tickets: 5 }], [300, { wt: 1 }]] },
+  { k: 'combo', name: '最大コンボ', unit: '', get: () => SV.st.combo, tiers: [[30, { chips: 200 }], [80, { tickets: 3 }], [150, { wt: 1 }]] },
+  { k: 'longest', name: 'いちばん遠い命中', unit: 'm', get: () => SV.st.longest, tiers: [[200, { chips: 200 }], [350, { tickets: 3 }], [420, { wt: 1 }]] },
+  { k: 'rate', name: '最高レート', unit: '', get: () => SV.rateMax, tiers: [[1250, { tickets: 3 }], [1450, { wt: 1 }], [1700, { wt: 1 }], [2000, { wt: 2 }], [2400, { wt: 3 }]] },
+];
+function achReady() { let n = 0; for (const a of ACH) { const c = SV.ach[a.k] || 0; if (c < a.tiers.length && a.get() >= a.tiers[c][0]) n++; } return n; }
+
+// ---- 3つのガチャ ----
+const BANNERS = [
+  { k: 'weapon', name: '武器ガチャ', en: 'WEAPON DROP', col: '#ff5a4a', slots: ['frame'], cur: 'wt', cost1: 1, costN: 5, n: 5, pity: 20, tag: '武器チケットだけで引ける', show: { frame: 'f_valkyrie', barrel: 'b_rail', sight: 's_oracle', mag: 'm_twin', stock: 'k_wing', grip: 'g_vert', muzzle: 'z_comp', skin: 'c_carbon', fx: 'e_bolt', charm: 'h_none' } },
+  { k: 'custom', name: 'カスタムガチャ', en: 'PARTS DROP', col: '#3ad7ff', slots: ['barrel', 'sight', 'mag', 'stock', 'grip', 'muzzle'], cur: 'chip', cost1: 150, costN: 1500, n: 10, pity: 30, tag: 'バレル・サイト・マガジンなど6部位', show: { frame: 'f_lance', barrel: 'b_rail', sight: 's_oracle', mag: 'm_inf', stock: 'k_gyro', grip: 'g_paw', muzzle: 'z_dragon', skin: 'c_graphite', fx: 'e_neon', charm: 'h_none' } },
+  { k: 'skin', name: 'スキンガチャ', en: 'SKIN DROP', col: '#ff5ad9', slots: ['skin', 'fx', 'charm'], cur: 'chip', cost1: 120, costN: 1200, n: 10, pity: 30, tag: 'スキン・弾エフェクト・チャーム', show: { frame: 'f_stella', barrel: 'b_std', sight: 's_holo', mag: 'm_std', stock: 'k_wing', grip: 'g_std', muzzle: 'z_none', skin: 'c_holo', fx: 'e_void', charm: 'h_bunny' } },
+];
+const BANNER = Object.fromEntries(BANNERS.map(b => [b.k, b]));
+function bannerPool(b, r) { return ITEMS.filter(it => b.slots.includes(it.slot) && it.rar === r && !it.start && !it.excl); }
 
 // ============================================================
 //  銃の描画（パーツを組み合わせて描く。右向き）
@@ -507,6 +651,9 @@ function pattern(pal, t, bb) {
   else if (p === 'sakura') { for (let i = 0; i < 18; i++) { X.fillStyle = i % 2 ? 'rgba(255,92,147,.55)' : 'rgba(255,255,255,.7)'; petal(-120 + R() * 240, -40 + R() * 80, 3 + R() * 3, R() * 6); X.fill(); } }
   else if (p === 'gold') { const x = ((t * 90) % 360) - 180; const g = X.createLinearGradient(x - 30, -40, x + 30, 40); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g; X.fillRect(-140, -60, 280, 120); }
   else if (p === 'holo') { const g = X.createLinearGradient(-120, -40, 120, 40); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, hsl((t * 80 + i * 60) % 360, 95, 68, .6)); X.fillStyle = g; X.fillRect(-140, -60, 280, 120); }
+  else if (p === 'flame') { for (let i = 0; i < 14; i++) { const x = -130 + i * 20; const g = X.createLinearGradient(0, 50, 0, -50); g.addColorStop(0, '#ffcf3a'); g.addColorStop(.5, '#ff5a1a'); g.addColorStop(1, 'rgba(255,40,0,0)'); X.fillStyle = g; X.beginPath(); X.moveTo(x - 12, 50); X.quadraticCurveTo(x - 6, -10 - R() * 30, x + 2, -40 - R() * 20); X.quadraticCurveTo(x + 8, 0, x + 12, 50); X.fill(); } }
+  else if (p === 'aurora') { for (let i = 0; i < 5; i++) { const g = X.createLinearGradient(-120, 0, 120, 0); g.addColorStop(0, 'rgba(89,255,200,0)'); g.addColorStop(.5, i % 2 ? 'rgba(89,255,200,.55)' : 'rgba(150,120,255,.45)'); g.addColorStop(1, 'rgba(89,255,200,0)'); X.fillStyle = g; X.beginPath(); X.moveTo(-130, -30 + i * 14); for (let x = -130; x <= 130; x += 20) X.lineTo(x, -30 + i * 14 + Math.sin(x * .05 + i) * 8); X.lineTo(130, -18 + i * 14); X.lineTo(-130, -18 + i * 14); X.fill(); } X.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 25; i++) X.fillRect(-120 + R() * 240, -45 + R() * 90, 1.5, 1.5); }
+  else if (p === 'circuit') { X.strokeStyle = 'rgba(255,212,71,.75)'; X.lineWidth = 1.5; for (let i = 0; i < 16; i++) { let x = -130 + R() * 260, y = -45 + R() * 90; X.beginPath(); X.moveTo(x, y); for (let k = 0; k < 4; k++) { if (R() < .5) x += (R() < .5 ? -1 : 1) * 20; else y += (R() < .5 ? -1 : 1) * 14; X.lineTo(x, y); } X.stroke(); X.fillStyle = '#ffd447'; X.beginPath(); X.arc(x, y, 2.5, 0, 7); X.fill(); } }
   else if (p === 'galaxy') {
     for (let i = 0; i < 4; i++) { const x = -90 + R() * 180, y = -20 + R() * 40, g = X.createRadialGradient(x, y, 0, x, y, 30); g.addColorStop(0, i % 2 ? 'rgba(255,110,220,.55)' : 'rgba(90,160,255,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = g; X.fillRect(x - 40, y - 40, 80, 80); }
     for (let i = 0; i < 36; i++) { X.fillStyle = `rgba(255,255,255,${.4 + .6 * Math.abs(Math.sin(t * 2 + i))})`; const r = .7 + R() * 1.4; X.fillRect(-120 + R() * 240, -40 + R() * 80, r, r); }
@@ -1041,6 +1188,7 @@ function skinMats(skinId) {
   else if (p === 'holo') main = new THREE.MeshPhysicalMaterial({ color: '#e8ecff', metalness: .85, roughness: .16, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [120, 900], clearcoat: 1 });
   else if (p === 'galaxy') { const t = patTex(pal); main = new THREE.MeshPhysicalMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .25, metalness: .3, roughness: .3, clearcoat: 1 }); }
   else if (p === 'carbon') main = new THREE.MeshPhysicalMaterial({ map: patTex(pal), metalness: .3, roughness: .45, clearcoat: 1, clearcoatRoughness: .1 });
+  else if (p === 'flame' || p === 'aurora' || p === 'circuit') { const t = patTex(pal); main = new THREE.MeshPhysicalMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .35, metalness: .35, roughness: .3, clearcoat: 1 }); }
   else if (p) main = new THREE.MeshPhysicalMaterial({ map: patTex(pal), metalness: .15, roughness: .45, clearcoat: .5 });
   else main = std({ color: pal.base, metalness: .55, roughness: .42 });
   const m = {
@@ -1075,6 +1223,14 @@ P3.frame = (g, it, F, m) => {
   if (sh === 'block') { g.add(M(box(F.Wd + .004, .02, F.L * .5, .006), m.dark, 0, -F.H * .3, F.zc - F.L * .1)); }
   if (sh === 'smg') { for (let i = 0; i < 4; i++) g.add(M(box(F.Wd + .004, .004, .012, .001), m.dark, 0, -F.H * .2, front + .05 + i * .025)); g.add(M(cylZ(.004, .004, .04, 8), m.metal, -F.Wd / 2 - .006, F.H * .3, front + .06, 0, 0, 0)); }
   if (sh === 'rifle') { g.add(M(box(F.Wd * .7, .018, .1, .006), m.dark, 0, F.H / 2 + .006, F.zc + F.L * .3)); }
+  // 第4版：本体ごとの飾り（同じ形でも見分けられるように）
+  const dc = it.deco;
+  if (dc === 'fins') for (let i = 0; i < 6; i++) g.add(M(box(F.Wd * .9, .012, .005, .001), m.metal, 0, F.H / 2 + .006, F.zc - F.L * .2 + i * .012));
+  if (dc === 'armor') for (const sx of [-1, 1]) g.add(M(box(.006, F.H * .7, F.L * .55, .003), m.accent, sx * (F.Wd / 2 + .003), -F.H * .05, F.zc + F.L * .05));
+  if (dc === 'spine') { g.add(M(box(.01, .012, F.L * .9, .003), m.dark, 0, F.H / 2 + .01, F.zc)); g.add(M(box(.012, .003, F.L * .8, .001), m.glow, 0, F.H / 2 + .017, F.zc)); }
+  if (dc === 'twinglow') for (const sy of [.2, -.25]) for (const sx of [-1, 1]) g.add(M(box(.003, .004, F.L * .6, .001), m.glow, sx * (F.Wd / 2 + .0015), F.H * sy, F.zc - F.L * .05));
+  if (dc === 'blade') for (const sx of [-1, 1]) { const b = M(box(.004, F.H * 1.05, F.L * .22, .002), m.accent, sx * (F.Wd / 2 + .004), 0, front + F.L * .14); b.rotation.x = .35; g.add(b); }
+  if (dc === 'halo') { const h = M(new THREE.TorusGeometry(F.H * .85, .004, 8, 28), m.glow, 0, 0, F.zc + F.L * .12); g.add(h); g.userData.pulse.push(h); }
   if (sh === 'blaster') {
     const orb = M(new THREE.SphereGeometry(.022, 20, 14), m.glow, F.Wd / 2 + .004, .006, F.zc - .02); g.add(orb); g.userData.pulse.push(orb);
     g.add(M(new THREE.TorusGeometry(.026, .004, 8, 20), m.metal, F.Wd / 2, .006, F.zc - .02, 0, Math.PI / 2));
@@ -1333,6 +1489,7 @@ function makeBoardTarget(t, outdoor) {
   const mo = { map: tex, roughness: metalish ? .45 : .9, metalness: t.type === 'gold' ? .9 : metalish ? .4 : 0, side: THREE.DoubleSide };
   // 遠くの的：霞に消えないよう少し光らせる
   if (hv) Object.assign(mo, { fog: false, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .45, metalness: 0, roughness: .8 });
+  if (G && G.night) Object.assign(mo, { emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .16 });
   const mat = std(mo);
   const board = new THREE.Mesh(geo, mat); board.castShadow = !hv;
   const poleH = t.poleH; board.position.y = poleH + h / 2;
@@ -1500,8 +1657,9 @@ function makeTextures3() {
 function buildBattle() {
   const S = new THREE.Scene(); S.fog = new THREE.Fog('#b5a48c', 40, 260);
   S.environment = ENV; S.environmentIntensity = .4;
-  S.add(M(new THREE.SphereGeometry(900, 24, 16), new THREE.MeshBasicMaterial({ map: TX.skyWar, side: THREE.BackSide, fog: false, depthWrite: false })));
-  S.add(new THREE.HemisphereLight('#e8d8c0', '#5a4a38', 1.3));
+  const skyM = new THREE.MeshBasicMaterial({ map: TX.skyWar, side: THREE.BackSide, fog: false, depthWrite: false });
+  S.add(M(new THREE.SphereGeometry(900, 24, 16), skyM));
+  const hemi = new THREE.HemisphereLight('#e8d8c0', '#5a4a38', 1.3); S.add(hemi);
   const sun = new THREE.DirectionalLight('#ffd6a0', 2.4); sun.position.set(40, 30, 10); sun.target.position.set(0, 0, -30);
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 5, far: 140 }); sun.shadow.bias = -.0006;
   S.add(sun, sun.target);
@@ -1575,11 +1733,25 @@ function buildBattle() {
   const smM = () => new THREE.SpriteMaterial({ map: TX.smoke, color: '#5a5550', transparent: true, depthWrite: false, opacity: .5 });
   for (const [x, z] of [[-18, -60], [22, -78], [-30, -120], [8, -130]]) for (let i = 0; i < 9; i++) { const sp = new THREE.Sprite(smM()); sp.userData = { x, z, ph: i / 9 }; S.add(sp); smoke.push(sp); }
   const fireL = new THREE.PointLight('#ff7a2a', 8, 18, 1.5); fireL.position.set(6, 1.6, -17); S.add(fireL);
+  // 夜のための火とライト
+  const fires = [];
+  for (const [x, z] of [[-15, -33], [17, -48], [-3, -74], [-8, -20]]) { const l = new THREE.PointLight('#ff8a3a', 0, 22, 1.4); l.position.set(x, 1.5, z); S.add(l); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.soft, color: '#ff8a3a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); f.position.set(x, .8, z); f.scale.setScalar(2.2); f.visible = false; S.add(f); fires.push([l, f]); }
+  const torch = new THREE.SpotLight('#fff1d8', 0, 95, .3, .55, 1.1); torch.castShadow = false; S.add(torch, torch.target);
+  const moonM = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.soft, color: '#dfe8ff', transparent: true, depthWrite: false, fog: false })); moonM.position.set(-200, 260, -600); moonM.scale.setScalar(60); moonM.visible = false; S.add(moonM);
   WORLD.battle = {
-    scene: S, camPos: V3(0, 1.55, .2), cover: COVER,
+    scene: S, camPos: V3(0, 1.55, .2), cover: COVER, torch, night: false,
+    setNight(on) {
+      this.night = on;
+      S.fog.color.set(on ? '#070a12' : '#b5a48c'); S.fog.near = on ? 18 : 40; S.fog.far = on ? 140 : 260;
+      skyM.color.set(on ? '#121828' : '#ffffff'); hemi.intensity = on ? .32 : 1.3; hemi.color.set(on ? '#7d90c8' : '#e8d8c0');
+      sun.intensity = on ? .55 : 2.4; sun.color.set(on ? '#9fb4ff' : '#ffd6a0'); S.environmentIntensity = on ? .12 : .4;
+      for (const [l, f] of fires) { l.intensity = on ? 18 : 0; f.visible = on; }
+      torch.intensity = on ? 70 : 0; moonM.visible = on;
+    },
     anim(t) {
       for (const sp of smoke) { const u = sp.userData, k = (t * .05 + u.ph) % 1; sp.position.set(u.x + Math.sin(k * 4 + u.x) * 3 + k * 8, 2 + k * 34, u.z); sp.scale.setScalar(4 + k * 16); sp.material.opacity = .45 * (1 - k) * Math.min(1, k * 6); }
       fireL.intensity = 6 + Math.sin(t * 17) * 1.5 + Math.sin(t * 7.3) * 1.5;
+      if (this.night) { fireL.intensity *= 2.4; for (const [l, f] of fires) { l.intensity = 16 + Math.sin(t * 13 + l.position.x) * 4; f.scale.setScalar(2 + Math.sin(t * 9 + l.position.z) * .3); } }
     },
   };
 }
@@ -1749,14 +1921,21 @@ function ticketIcon(x, y, r) {
   X.strokeStyle = '#fff'; X.lineWidth = 1.3; X.stroke(); X.setLineDash([2, 2]); X.beginPath(); X.moveTo(r * .5, -r * .6); X.lineTo(r * .5, r * .6); X.stroke(); X.setLineDash([]);
   X.fillStyle = '#fff'; star(-r * .3, 0, r * .4); X.fill(); X.restore();
 }
+function wtIcon(x, y, r) {
+  X.save(); X.translate(x, y); X.rotate(-.2);
+  const g = X.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, '#ff5a4a'); g.addColorStop(1, '#7a1020');
+  X.fillStyle = g; X.beginPath(); X.moveTo(-r * 1.2, -r * .7); X.lineTo(r * 1.2, -r * .7); X.lineTo(r * 1.2, r * .7); X.lineTo(-r * 1.2, r * .7); X.closePath(); X.fill();
+  X.strokeStyle = '#ffd447'; X.lineWidth = 1.3; X.stroke();
+  X.strokeStyle = '#fff'; X.lineWidth = 1.4; X.beginPath(); X.arc(0, 0, r * .38, 0, 7); X.moveTo(-r * .6, 0); X.lineTo(r * .6, 0); X.moveTo(0, -r * .6); X.lineTo(0, r * .6); X.stroke(); X.restore();
+}
 function walletBar(x) {
   x = x || W - 20;
-  const items = [['ticket', SV.tickets], ['chip', SV.chips]];
+  const items = [['wt', SV.wt], ['ticket', SV.tickets], ['chip', SV.chips]];
   let cx = x;
   for (const [k, v] of items) {
     const s = fmt(v); X.font = `700 17px ${EN}`; const tw = X.measureText(s).width, w = tw + 50;
     cx -= w; X.fillStyle = 'rgba(9,12,17,.86)'; cham(cx, 18, w, 34, 8); X.fill(); X.strokeStyle = 'rgba(255,255,255,.16)'; X.lineWidth = 1; cham(cx + .5, 18.5, w - 1, 33, 8); X.stroke();
-    if (k === 'chip') chipIcon(cx + 19, 35, 10); else ticketIcon(cx + 19, 35, 9);
+    if (k === 'chip') chipIcon(cx + 19, 35, 10); else if (k === 'wt') wtIcon(cx + 19, 35, 9); else ticketIcon(cx + 19, 35, 9);
     text(s, cx + 34, 36, 17, '#fff', 'left', 700, EN); cx -= 8;
   }
   return cx;
@@ -1842,7 +2021,13 @@ function drawParts() {
     textO(p.s, 0, 0, p.size, p.col, 'rgba(10,6,30,.8)', 5, 'center', 900, p.font || EN); X.restore();
   }
 }
-function pop(s, x, y, col = '#fff', size = 24, life = .9, font) { POPS.push({ s, x, y, col, size, life, age: 0, font }); }
+function pop(s, x, y, col = '#fff', size = 24, life = .9, font) {
+  // 近くの新しい文字と重ならないよう少しずらす
+  for (let k = 0; k < 6; k++) { const o = POPS.find(p => p.age < .35 && Math.abs(p.x - x) < 70 && Math.abs(p.y - y) < (p.size + size) * .5); if (!o) break; y = o.y - (o.size + size) * .55; }
+  // 前の当たりの文字がまだ残っていて重なるなら、先に消していく
+  for (const p of POPS) if (p.age >= .35 && Math.abs(p.x - x) < 90 && Math.abs(p.y - p.age / p.life * 40 - y) < 60) p.age = Math.max(p.age, p.life * .8);
+  POPS.push({ s, x, y, col, size, life, age: 0, font });
+}
 function burst(x, y, col, n = 16, sp = 300, type = 'spark', o = {}) {
   for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), v = rnd(sp * .3, sp); addP(Object.assign({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, col, type, size: rnd(2, 4), life: rnd(.35, .7), add: true, drag: 2, rot: a, vr: rnd(-6, 6) }, o)); }
 }
@@ -1867,7 +2052,7 @@ const SCENES = {};
 let SCENE = null, SNAME = '', TR = null, TOAST = null, MODAL = null, DT = 0;
 function go(name, arg) { if (TR) return; TR = { t: 0, to: name, arg, sw: false }; }
 function setScene(name, arg) { SNAME = name; SCENE = SCENES[name]; PARTS = []; POPS = []; if (SCENE.enter) SCENE.enter(arg); C.classList.toggle('aim', name === 'play'); if (name !== 'play') unlockPointer(); }
-function toast(s, col = '#fff') { TOAST = { s, t: 0, col }; }
+function toast(s, col = '#fff', y) { TOAST = { s, t: 0, col, y }; }
 
 // ---------- 入力 ----------
 let LOCKED = false, PL_FAIL = false, LOCK_ASKED = false;
@@ -1938,7 +2123,7 @@ addEventListener('blur', () => { if (SCENE && SCENE.blur) SCENE.blur(); });
 // ============================================================
 const PTS = { bull: 100, sil: 120, enemy: 150, small: 200, mover: 150, gold: 500, clock: 100, steel: 250, hostage: 0, gong: 150, balloon: 120, can: 150, drone: 300, barrel: 200, chest: 600, clay: 200 };
 const TNAME = { bull: '的', sil: 'シルエット', enemy: '敵兵', small: '小さい鉄板', mover: '動く的', gold: '金の的', clock: '時計', steel: '鉄板', hostage: '民間人', gong: '鉄板', balloon: '風船', can: '缶', drone: 'ドローン', barrel: 'ドラム缶', chest: '宝箱', clay: 'クレー' };
-const BULLET_V = 900, GRAV = 9.8;
+const BULLET_V = 900, GRAV = 9.8, WIND_K = .9;
 const VMP = { hip: V3(.14, -.135, -.44), adsZ: -.24, rx: 0, ry: .04, rz: 0 };
 let G = null;
 const RAY = new THREE.Raycaster();
@@ -1969,6 +2154,7 @@ function startGame(mode) {
   if (!WFLASH[wk]) { WFLASH[wk] = new THREE.PointLight('#ffb060', 0, 6, 2); Wd.scene.add(WFLASH[wk]); }
   WFLASH[wk].position.copy(Wd.camPos).add(V3(.3, -.2, -.8));
   for (const o of Wd.deco || []) o.visible = false;
+  if (Wd.setNight) Wd.setNight(!!mode.night);
   Wd.scene.updateMatrixWorld(true);
   setViewGun();
   G = {
@@ -1980,7 +2166,9 @@ function startGame(mode) {
     pending: [], hitMark: 0, hitCrit: false, bolt: 0, tapAim: null, lastTick: 99, cx: W / 2, cy: H / 2, fireIds: new Set(), lookIds: new Set(), dryT: 0, feed: [],
     shotKind: sn ? 'sniper' : ITEM[SV.equip.muzzle].kind === 'supp' ? 'supp' : ITEM[SV.equip.muzzle].kind === 'dragon' ? 'dragon' : ITEM[SV.equip.barrel].kind === 'heavy' ? 'heavy' : 'std',
     lim: LIMITS[mode.kind] || LIMITS.popup, extra: {},
+    night: !!mode.night, surv: !!mode.surv, move: !!mode.move, windOn: !!mode.wind, wind: 0, windTo: 0, windT: 0, ramp: 1, playT: 0,
   };
+  if (G.windOn) { G.wind = G.windTo = rnd(2.5, 6) * (Math.random() < .5 ? -1 : 1); G.windT = 14; }
   // ミニゲームの準備
   if (G.kind === 'skeet') G.sk = { left: mode.clays, next: 1.2, flown: 0, broke: 0 };
   if (G.kind === 'juggle') G.jg = { respawn: 0, chain: 0, best: 0 };
@@ -2014,13 +2202,13 @@ function spawnTarget(force) {
   }
   if (!best) return;
   G.lastDir = best.ang;
-  const d = best.d, life = M_.life;
+  const d = best.d, life = M_.life / G.ramp;
   if (!BOARD_TYPES[type]) return spawnThing(type, best.x, best.z, d);
   let size = M_.size, poleH = rnd(.55, 1.25);
   if (type === 'sil' || type === 'hostage') poleH = rnd(.25, .65);
   if (sn) { size = type === 'gong' ? 1 + d * .006 : 1.3 + d * .008; poleH = type === 'gong' ? .8 + d * .002 : rnd(.8, 1.2); }
   const t = newT(type, { x: best.x, z: best.z, d, size, poleH, life: life * (type === 'gold' ? .7 : type === 'small' ? .9 : 1) });
-  if (type === 'mover') t.vx = (Math.random() < .5 ? -1 : 1) * rnd(M_.spd[0], M_.spd[1]) * (sn ? 2.5 : 1);
+  if (type === 'mover' || (G.move && type !== 'hostage' && type !== 'gong')) t.vx = (Math.random() < .5 ? -1 : 1) * rnd(M_.spd[0], M_.spd[1]) * (sn ? 2.5 : 1) * (G.move && type !== 'mover' ? .8 : 1);
   if (type === 'gold' && !sn) t.vx = (Math.random() < .5 ? -1 : 1) * rnd(M_.spd[0], M_.spd[1]) * 1.3;
   // 天井から下りてくる
   if (!sn && type !== 'gong' && M_.ceil && Math.random() < M_.ceil) { t.hang = true; t.beh = 'hang'; t.y0 = rnd(2.05, 2.75); t.y = t.y0 + 3.4; t.poleH = 0; t.life += .5; }
@@ -2063,7 +2251,7 @@ function spawnBattle(force) {
   G.lastDir = Math.atan2(c.p.x, -c.p.z);
   const d = camZ - c.p.z, size = 1 + d * .03;
   const bt = type === 'enemy' || type === 'hostage' ? type : type; // 金・時計も物かげから
-  const t = newT(bt, { x: c.p.x, z: c.p.z, d, size: bt === 'gold' || bt === 'clock' ? size * 1.4 : size, poleH: 0, cover: true, beh: 'cover', spot: c, life: M_.life * (bt === 'gold' ? .8 : 1) * (1 + d / 120) });
+  const t = newT(bt, { x: c.p.x, z: c.p.z, d, size: bt === 'gold' || bt === 'clock' ? size * 1.4 : size, poleH: 0, cover: true, beh: 'cover', spot: c, life: M_.life * (bt === 'gold' ? .8 : 1) * (1 + d / 120) / G.ramp });
   c.used = T;
   const h = boardFor(bt, t.size)[3];
   t.base = c.top - h - .05; t.up = c.top - h * .22; t.y = t.base;
@@ -2124,7 +2312,7 @@ function resolveShot(dir) {
     if (!canHit(t)) continue;
     const c = boardCenter(t), d = c.distanceTo(org);
     let dd = dir;
-    if (sn) { const tf = d / BULLET_V, drop = .5 * GRAV * tf * tf; dd = dir.clone().multiplyScalar(d).sub(V3(0, drop, 0)).normalize(); }
+    if (sn) { const tf = d / BULLET_V, drop = .5 * GRAV * tf * tf; dd = dir.clone().multiplyScalar(d).sub(V3(0, drop, 0)); if (G.windOn) { const rt = V3(-dir.z, 0, dir.x).normalize(); dd.addScaledVector(rt, G.wind * tf * WIND_K); } dd.normalize(); }
     RAY.set(org, dd); RAY.far = 3000;
     const hit = RAY.intersectObject(t.board, true)[0];
     if (hit && (!best || !best.exact || hit.distance < best.dist)) best = { t, dist: hit.distance, p: hit.point, dir: dd, exact: true };
@@ -2193,6 +2381,7 @@ function afterHitCount(b) {
   G.gauge += (crit ? 2 : 1) * (sn ? 2.5 : 1);
   if (t.type === 'gold') G.gold++;
   if (t.type === 'clock') G.left += sn ? 3 : 2;
+  if (G.surv) G.left = Math.min(30, G.left + Math.max(.7, 1.2 - G.playT / 600));
   if (sn || G.kind === 'battle') G.longest = Math.max(G.longest, Math.round(t.d));
   b.crit = crit; b.pts = pts; b.ring = ring;
   if (t.type === 'can') { canLaunch(t); if (G.kind !== 'juggle' && t.chain >= 5) t.dead = true; }
@@ -2263,7 +2452,7 @@ function barrelBoom(t) {
 function scr(p, dy = 0) { const v = p.clone().project(G.cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H + dy]; }
 function afterHit() {
   G.maxCombo = Math.max(G.maxCombo, G.combo);
-  if (G.combo > 0 && G.combo % 10 === 0) pop(G.combo + ' COMBO!', W / 2, H * .3, '#7ff7ff', 30, 1);
+  if (G.combo > 0 && G.combo % 10 === 0) pop(G.combo + ' COMBO!', W / 2, H * .37, '#7ff7ff', 28, 1);
   if (!G.mini && G.fever <= 0 && G.gauge >= 20) { G.fever = 6; G.gauge = 0; G.feverCount++; SE.fever(); haptic(40); pop('FEVER!!', W / 2, H * .4, '#ff7de9', 56, 1.3); }
   const tr = G.mode.track;
   while (G.trackIdx < tr.length && G.hits >= tr[G.trackIdx][0]) { const r = tr[G.trackIdx]; G.trackIdx++; G.nextShow = 1.6; G.lastReward = r; SE.reward(); }
@@ -2319,10 +2508,13 @@ function updatePlay(dt) {
     return;
   }
   if (G.phase === 'end') { if (G.phaseT > 1.6) finishGame(); return; }
+  G.playT += dt;
+  G.ramp = G.surv ? Math.min(2.2, 1 + G.playT / 150) : 1 + .3 * clamp(1 - G.left / G.mode.time, 0, 1);
+  if (G.windOn) { G.windT -= dt; if (G.windT <= 0) { G.windTo = rnd(2, 7) * (Math.random() < .5 ? -1 : 1); G.windT = rnd(10, 16); feed('風が変わった', '#9fdcff'); } G.wind += (G.windTo - G.wind) * Math.min(1, dt * .8); }
   const timed = G.kind !== 'quick';
   if (timed) { G.left -= dt; if (G.left < 5.5 && Math.ceil(G.left) !== Math.ceil(G.left + dt)) SE.tick(); }
   if (G.fever > 0) G.fever -= dt;
-  if (timed && G.left <= 0) { G.left = 0; endPhase(); return; }
+  if (timed && G.left <= 0) { G.left = 0; endPhase(G.surv ? 'SURVIVED ' + survStr(G.playT) : 'TIME UP!'); return; }
   // リロード
   if (G.reloading) {
     G.reloadT += dt; const k = G.reloadT / st.reload;
@@ -2366,10 +2558,10 @@ function updatePlay(dt) {
     }
     return;
   }
-  const want = G.mode.sim + (G.fever > 0 ? (sn ? 1 : 2) : 0), live = G.targets.filter(t => t.type !== 'hostage' && !t.dead).length;
+  const want = G.mode.sim + (G.fever > 0 ? (sn ? 1 : 2) : 0) + (G.surv ? Math.min(3, Math.floor(G.playT / 75)) : 0), live = G.targets.filter(t => t.type !== 'hostage' && !t.dead).length;
   G.spawnCD -= dt;
   if (live < want && G.spawnCD <= 0) {
-    spawnTarget(); G.spawnCD = sn ? rnd(.4, .9) : G.fever > 0 ? .06 : rnd(.1, .3);
+    spawnTarget(); G.spawnCD = (sn ? rnd(.4, .9) : G.fever > 0 ? .06 : rnd(.1, .3)) / G.ramp;
     const hs = G.targets.filter(t => t.type === 'hostage' && !t.dead).length;
     if (hs < 2 && Math.random() * 100 < G.mode.hostage) spawnTarget('hostage');
   }
@@ -2456,7 +2648,7 @@ function updTargets(dt) {
     if ((t.st === 'stay' || t.st === 'up') && t.age >= t.life && !t.dead) {
       t.dead = true; t.stT = 0;
       t.st = t.beh === 'gong' ? 'gone' : t.beh === 'stand' || t.beh === 'static' ? 'out' : t.beh === 'fly' ? 'down' : 'down';
-      if (t.type !== 'hostage') G.expired++;
+      if (t.type !== 'hostage') { G.expired++; if (G.surv && G.phase === 'play' && t.type !== 'balloon' && t.type !== 'can') { G.left = Math.max(0, G.left - 1); feed('見のがし  -1秒', '#ff9ab0'); } }
     }
   }
   for (const t of G.targets) if (t.st === 'gone') { t.gone = true; if (t.obj.parent) t.obj.parent.remove(t.obj); }
@@ -2476,20 +2668,34 @@ function finishGame() {
   const before = Math.floor(SV.totalHits / 200); SV.totalHits += G.hits; const lifeTickets = Math.floor(SV.totalHits / 200) - before; tickets += lifeTickets;
   const b = SV.best[M_.k] || { score: 0, hits: 0 }; const newScore = G.score > b.score, newHits = G.hits > b.hits;
   SV.best[M_.k] = { score: Math.max(b.score, G.score), hits: Math.max(b.hits, G.hits) };
+  // 統計
+  const S_ = SV.st; S_.shots += G.shots; S_.hits = SV.totalHits; S_.heads += G.crits; S_.rounds++; S_.playSec += Math.round(G.playT);
+  S_.combo = Math.max(S_.combo, G.maxCombo); S_.longest = Math.max(S_.longest, G.longest || 0); if (G.surv) S_.survive = Math.max(S_.survive, Math.round(G.playT));
   // モードごとの記録
   const ex = [];
+  let qavg = 0, qfouls = 0;
   if (G.sn || G.kind === 'battle') ex.push(['最長の命中', (G.longest || 0) + 'm']);
+  if (G.windOn) ex.push(['最後の風', Math.abs(G.wind).toFixed(1) + 'm/s']);
+  if (G.surv) ex.push(['生き残った時間', survStr(G.playT)]);
   if (G.kind === 'skeet') ex.push(['割ったクレー', G.sk.broke + ' / ' + M_.clays]);
   if (G.kind === 'juggle') { ex.push(['最高の連続', G.jg.best + '回']); SV.best2.juggle = Math.max(SV.best2.juggle || 0, G.jg.best); }
   if (G.kind === 'quick') {
-    const ts = G.qd.times.filter(x => x > 0), bestMs = ts.length ? Math.min(...ts) : 0, avg = ts.length ? Math.round(ts.reduce((a, b) => a + b, 0) / ts.length) : 0;
-    ex.push(['いちばん速い', bestMs ? bestMs + 'ms' : '---']); ex.push(['平均', avg ? avg + 'ms' : '---']);
+    const ts = G.qd.times.filter(x => x > 0), bestMs = ts.length ? Math.min(...ts) : 0; qavg = ts.length ? Math.round(ts.reduce((a, b) => a + b, 0) / ts.length) : 0; qfouls = G.qd.fouls;
+    ex.push(['いちばん速い', bestMs ? bestMs + 'ms' : '---']); ex.push(['平均', qavg ? qavg + 'ms' : '---']);
     if (bestMs && (!SV.best2.quick || bestMs < SV.best2.quick)) SV.best2.quick = bestMs;
   }
   if (G.kind === 'balloon') ex.push(['ちがう色', G.bl.wrong + '回']);
-  if (!ex.length) ex.push(['クリティカル', G.crits]);
+  if (!ex.length || ex.length < 2) ex.push(['クリティカル', G.crits]);
+  // レート（上限なし）
+  const rateBefore = SV.rate, tierBefore = tierOf(rateBefore);
+  const rd = rateDelta(M_, G.score, rank); SV.rate = Math.max(0, SV.rate + rd); SV.rateMax = Math.max(SV.rateMax, SV.rate);
+  const tierAfter = tierOf(SV.rate); let tierUp = null;
+  if (tierAfter.key > SV.rateTier) { SV.rateTier = tierAfter.key; tierUp = tierAfter; SV.wt += 1; }
+  // ミッション
+  const mres = { mode: M_, rank, score: G.score, hits: G.hits, acc, bombs: G.bombs, heads: G.crits, longest: G.longest || 0, broke: G.sk ? G.sk.broke : 0, jbest: G.jg ? G.jg.best : 0, qavg, qfouls, wrong: G.bl ? G.bl.wrong : 0, survSec: G.surv ? G.playT : 0 };
+  const newM = checkMissions(mres);
   SV.chips += total; SV.tickets += tickets; SV.rounds++; save();
-  go('result', { mode: M_, score: G.score, hits: G.hits, shots: G.shots, acc, maxCombo: G.maxCombo, crits: G.crits, rank, base, gold, goldN: G.gold, bonusChips: G.bonusChips, rankBonus, trackChips, bonusPct: st.bonus, accMult, total, tickets, lifeTickets, reached, newScore, newHits, bombs: G.bombs, fevers: G.feverCount, longest: G.longest, ex });
+  go('result', { mode: M_, score: G.score, hits: G.hits, shots: G.shots, acc, maxCombo: G.maxCombo, crits: G.crits, rank, base, gold, goldN: G.gold, bonusChips: G.bonusChips, rankBonus, trackChips, bonusPct: st.bonus, accMult, total, tickets, lifeTickets, reached, newScore, newHits, bombs: G.bombs, fevers: G.feverCount, longest: G.longest, ex, rateBefore, rateAfter: SV.rate, rd, tierUp, newM });
 }
 
 // ---- カメラと一人称の銃 ----
@@ -2505,6 +2711,7 @@ function updCamera(dt) {
   if (G.shake) { cam.rotation.x += rnd(-1, 1) * G.shake * .0004; cam.rotation.y += rnd(-1, 1) * G.shake * .0004; }
   const zoom = lerp(1, G.zoom, easeOut(G.ads));
   cam.fov = 56 / zoom; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  if (G.night && G.Wd.torch) { const tc = G.Wd.torch, fw = V3(0, 0, -1).applyQuaternion(cam.quaternion); tc.position.copy(cam.position).add(V3(.25, -.15, 0)); tc.target.position.copy(cam.position).addScaledVector(fw, 30); tc.target.updateMatrixWorld(); }
   // 一人称の銃の位置
   const g = VM.gun, u = g.userData, F = u.F;
   VM.cam.aspect = W / H; VM.cam.updateProjectionMatrix();
@@ -2585,6 +2792,7 @@ function drawScope() {
   X.fillStyle = 'rgba(0,0,0,.65)'; cham(cx + r * .42, cy + r * .62, 112, 26, 6); X.fill();
   text(best ? `距離 ${Math.round(best.d)}m` : '距離 ---', cx + r * .42 + 56, cy + r * .62 + 13, 13, '#9fff9f', 'center', 800);
   text(G.zoom.toFixed(0) + '倍', cx - r * .42 - 50, cy + r * .62 + 13, 13, '#fff', 'center', 800);
+  if (G.windOn && best) { const tf = best.d / BULLET_V, dr = G.wind * tf * WIND_K; X.fillStyle = 'rgba(0,0,0,.65)'; cham(cx + r * .42, cy + r * .62 + 30, 112, 24, 6); X.fill(); text('風 ' + (dr > 0 ? '右' : '左') + 'へ ' + Math.abs(dr).toFixed(1) + 'm', cx + r * .42 + 56, cy + r * .62 + 42, 12, '#9fdcff', 'center', 800); }
   // 息
   const bw = 150; X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(cx - bw / 2, cy + r * .8, bw, 8);
   X.fillStyle = G.tired > 0 ? '#ff6b6b' : G.breathHold ? '#7fd8ff' : 'rgba(200,220,255,.7)'; X.fillRect(cx - bw / 2, cy + r * .8, bw * G.breath, 8);
@@ -2597,6 +2805,7 @@ function drawMarkers() {
   if (!(sn || k === 'battle' || k === 'skeet' || k === 'juggle')) return;
   const r = H * .47;
   X.save();
+  const labs = [];
   for (const t of G.targets) {
     if (!canHit(t) || isPenalty(t) || !t.board) continue;
     const wp = boardCenter(t), v = wp.clone().project(G.cam), behind = v.z > 1;
@@ -2615,7 +2824,7 @@ function drawMarkers() {
         const a = t.age < .6 ? 1 : .55; X.globalAlpha = a;
         const hy = sy - Math.max(14, (t.h || .5) / (Math.max(1, t.d) * G.cam.fov * Math.PI / 180) * H * .55) - 8 + Math.sin(T * 6) * 2;
         X.fillStyle = col; X.beginPath(); X.moveTo(sx - 7, hy - 9); X.lineTo(sx + 7, hy - 9); X.lineTo(sx, hy); X.closePath(); X.fill();
-        if (sn || k === 'battle') text(Math.round(t.d) + 'm', sx, hy - 18, 11, col, 'center', 700, EN);
+        if ((sn || k === 'battle') && !labs.some(l => Math.abs(l[0] - sx) < 44 && Math.abs(l[1] - hy) < 22)) { labs.push([sx, hy]); text(Math.round(t.d) + 'm', sx, hy - 18, 11, col, 'center', 700, EN); }
       }
     } else if (k !== 'juggle') {
       // 画面の外：はしに矢印
@@ -2625,6 +2834,7 @@ function drawMarkers() {
   }
   X.restore();
 }
+function survStr(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function timeStr(s) { s = Math.max(0, s); return s >= 10 ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : s.toFixed(1); }
 function drawPlayHUD() {
   const M_ = G.mode, sn = G.sn, k = G.kind;
@@ -2645,15 +2855,23 @@ function drawPlayHUD() {
     text(kk === 'chip' ? '+' + v : '×' + v, 316, 63, 11, '#fff', 'left', 700, EN);
   } else text('報酬コンプ!', 358, 50, 12, '#ffd447', 'right', 900);
   // 時間（ミニゲームは残りの数）
-  const tx = W / 2, low = k !== 'quick' && k !== 'skeet' && G.left < 10;
+  const tx = Math.max(W / 2, 454), low = k !== 'quick' && k !== 'skeet' && G.left < 10;
   tpanel(tx - 74, 10, 148, 56, { a: .78, acc: low ? UI.red : UI.cyan, ticks: false, c: 10 });
   let big, small, prog;
   if (k === 'skeet') { big = G.sk.left + G.targets.filter(t => t.type === 'clay').length + ''; small = 'のこりのクレー'; prog = (G.sk.left) / M_.clays; }
   else if (k === 'quick') { big = Math.min(G.qd.round, M_.rounds) + ' / ' + M_.rounds; small = 'ROUND'; prog = 1 - (G.qd.round - 1) / M_.rounds; }
+  else if (G.surv) { big = timeStr(G.left); small = '生存 ' + survStr(G.playT); prog = clamp(G.left / 30, 0, 1); }
   else { big = timeStr(G.left); small = 'TIME'; prog = clamp(G.left / M_.time, 0, 1); }
   text(big, tx, 36, 26, low ? '#ff8a9a' : '#fff', 'center', 700, EN);
   spaced(small, tx, 56, 9, UI.sub, 'center', 700, 2, /^[\x20-\x7e]+$/.test(small) ? EN : FONT);
   X.fillStyle = 'rgba(255,255,255,.1)'; X.fillRect(tx - 60, 62, 120, 2); X.fillStyle = low ? UI.red : UI.cyan; X.fillRect(tx - 60, 62, 120 * prog, 2);
+  if (G.windOn) {
+    const wx = tx, wy = 84, wv = G.wind, dirR = wv > 0;
+    X.fillStyle = 'rgba(8,10,14,.72)'; cham(wx - 74, wy - 11, 148, 22, 5); X.fill();
+    spaced('WIND', wx - 64, wy + 1, 9, '#9fdcff', 'left', 700, 2);
+    X.save(); X.translate(wx + 4, wy); X.scale(dirR ? 1 : -1, 1); X.fillStyle = '#9fdcff'; const L = 8 + Math.abs(wv) * 3; X.fillRect(-L / 2, -1.5, L, 3); X.beginPath(); X.moveTo(L / 2 + 5, 0); X.lineTo(L / 2 - 2, -5); X.lineTo(L / 2 - 2, 5); X.fill(); X.restore();
+    text(Math.abs(wv).toFixed(1) + 'm/s', wx + 66, wy + 1, 11, '#fff', 'right', 700, EN);
+  }
   // 命中率と一時停止
   const acc = G.shots ? Math.round(Math.min(1, (G.hitShots || 0) / G.shots) * 100) : 100;
   text('ACC', W - 150, 24, 10, UI.sub, 'right', 700, EN); text(acc + '%', W - 150, 46, 22, '#fff', 'right', 700, EN);
@@ -2829,7 +3047,7 @@ function drawPauseMenu() {
 // ============================================================
 //  ホーム
 // ============================================================
-const VERSION = '3.0.0';
+const VERSION = '4.0.0';
 function logo(x, y, s = 1) {
   X.save(); X.translate(x, y); X.scale(s, s);
   spaced('TACTICAL AIM TRAINER  ×  GACHA', 2, -46, 10, UI.amber, 'left', 700, 3);
@@ -2860,6 +3078,15 @@ function nameplate(x, y, w, eq, reserve = 0) {
   text(gn.title, x + 50 + mw, y + 43, Math.min(22, (w - mw - 70 - reserve) / Math.max(4, gn.title.length) * 1.05), '#fff', 'left', 900);
   return gn;
 }
+function rateBadge(x, y, w = 210) {
+  const tr = tierOf(SV.rate);
+  tpanel(x, y, w, 42, { a: .82, acc: tr.col, ticks: false, c: 9 });
+  tierIcon(x + 22, y + 21, 13, tr);
+  spaced('RATE', x + 42, y + 14, 9, tr.col, 'left', 700, 2);
+  text(tr.jp, x + 42, y + 30, 12, '#fff', 'left', 900);
+  text(String(SV.rate), x + w - 12, y + 23, 20, '#fff', 'right', 700, EN);
+  const p = clamp((SV.rate - tr.prev) / Math.max(1, tr.next - tr.prev), 0, 1); X.fillStyle = 'rgba(255,255,255,.12)'; X.fillRect(x + 42, y + 36, w - 54, 2); X.fillStyle = tr.col; X.fillRect(x + 42, y + 36, (w - 54) * p, 2);
+}
 SCENES.home = {
   world: 'indoor',
   enter() { bgmPlay('menu'); },
@@ -2873,12 +3100,15 @@ SCENES.home = {
     walletBar();
     // メニュー
     const mx = 40, mw = 290;
-    button('start', mx, 160, mw, 74, '出撃', { style: 'primary', size: 28, tag: 'DEPLOY', sub: '訓練5種・ミニゲーム4種', align: 'left', arrow: true, pulse: true });
+    button('start', mx, 160, mw, 74, '出撃', { style: 'primary', size: 28, tag: 'DEPLOY', sub: '訓練・応用・ミニゲーム 全13作戦', align: 'left', arrow: true, pulse: true });
     button('custom', mx, 246, mw, 58, '武器庫', { style: 'cyan', size: 20, tag: 'ARMORY', align: 'left', arrow: true, sub: 'パーツ・銃の名前' });
     const canPull = SV.tickets >= 1 || SV.chips >= GACHA_COST1;
-    button('gacha', mx, 314, mw, 58, '補給ガチャ', { style: 'pink', size: 20, tag: 'SUPPLY DROP', align: 'left', arrow: true, sweep: canPull, badge: SV.tickets >= 10 ? '10連OK' : null, sub: 'チケット ' + SV.tickets + '枚' });
-    button('settings', mx, 384, mw / 2 - 5, 42, '設定', { style: 'dark', size: 15 });
-    button('help', mx + mw / 2 + 5, 384, mw / 2 - 5, 42, 'あそびかた', { style: 'dark', size: 15 });
+    button('gacha', mx, 312, mw, 58, '補給ガチャ', { style: 'pink', size: 20, tag: 'SUPPLY DROP', align: 'left', arrow: true, sweep: canPull, badge: SV.wt > 0 ? '武器チケット' + SV.wt : SV.tickets >= 10 ? '10連OK' : null, sub: '武器・カスタム・スキンの3種' });
+    const ready = missionsReady() + achReady();
+    button('missions', mx, 378, mw, 58, 'ミッション・統計', { style: 'green', size: 19, tag: 'MISSIONS', align: 'left', arrow: true, badge: ready ? '受け取れる ' + ready : null, sub: '限定の武器・スキンをねらう' });
+    button('settings', mx, 446, mw / 2 - 5, 38, '設定', { style: 'dark', size: 14 });
+    button('help', mx + mw / 2 + 5, 446, mw / 2 - 5, 38, 'あそびかた', { style: 'dark', size: 14 });
+    rateBadge(W - 230, 62);
     // 銃の名前
     const pw = Math.min(520, W - 400);
     nameplate(gx - pw / 2, H - 132, pw);
@@ -2891,6 +3121,7 @@ SCENES.home = {
     if (id === 'start') go('select');
     else if (id === 'gacha') go('gacha');
     else if (id === 'custom') go('custom');
+    else if (id === 'missions') go('missions');
     else if (id === 'settings') openSettings();
     else if (id === 'help') openHelp();
   },
@@ -2900,19 +3131,33 @@ SCENES.home = {
 // ============================================================
 //  作戦えらび
 // ============================================================
-const MODE_COL = { warm: '#4dd0ff', std: UI.amber, hard: '#ff4d5e', battle: '#c8b27a', sniper: '#4dffa0', skeet: '#ff8a3a', juggle: '#46e8ff', quick: '#ff5ad9', balloon: '#ffd21f' };
+const MODE_COL = { night: '#8f9cff', moving: '#ff9a4d', wind: '#9fdcff', survival: '#ff4d8a', warm: '#4dd0ff', std: UI.amber, hard: '#ff4d5e', battle: '#c8b27a', sniper: '#4dffa0', skeet: '#ff8a3a', juggle: '#46e8ff', quick: '#ff5ad9', balloon: '#ffd21f' };
 function modeArt(m, w, h) { // カードの絵
   const k = m.kind, col = MODE_COL[m.k];
   X.save(); X.lineCap = 'round';
-  if (k === 'popup') {
+  if (m.surv) {
+    X.strokeStyle = col; X.lineWidth = 3; X.beginPath(); X.arc(0, 4, 30, 0, 7); X.stroke(); X.fillStyle = col; X.beginPath(); X.moveTo(0, 4); X.arc(0, 4, 30, -Math.PI / 2, -Math.PI / 2 + ((T * .4) % 1) * 6.283); X.closePath(); X.globalAlpha = .35; X.fill(); X.globalAlpha = 1;
+    text('∞', 0, 6, 30, '#fff', 'center', 700, EN);
+  } else if (m.move) {
+    for (let j = 0; j < 3; j++) { const tx = Math.sin(T * 1.6 + j * 2) * 50, ty = (j - 1) * 26; X.fillStyle = '#e9e2cf'; X.beginPath(); X.arc(tx, ty, 10, 0, 7); X.fill(); X.fillStyle = '#d42a2a'; X.beginPath(); X.arc(tx, ty, 3.5, 0, 7); X.fill(); X.strokeStyle = 'rgba(255,255,255,.35)'; X.lineWidth = 1.5; X.beginPath(); X.moveTo(-70, ty); X.lineTo(70, ty); X.stroke(); }
+  } else if (k === 'popup') {
     const big = m.k === 'warm' ? 16 : m.k === 'hard' ? 10 : 13;
     for (let j = 0; j < 3; j++) { const up = clamp(Math.sin(T * (1.6 + j * .3) + j * 2.1) * 2, 0, 1), tx = (j - 1) * 46; X.save(); X.translate(tx, 26); X.scale(1, up); [[1, '#e9e2cf'], [.66, '#141414'], [.33, '#e9e2cf'], [.12, '#d42a2a']].forEach(([f, c]) => { X.fillStyle = c; X.beginPath(); X.arc(0, -big, big * f, 0, 7); X.fill(); }); X.restore(); X.fillStyle = '#5a6070'; X.fillRect(tx - 10, 26, 20, 3); }
     if (m.ceil) { const yy = -30 + Math.min(1, (T * .7) % 2) * 18; X.strokeStyle = '#888'; X.lineWidth = 1; X.beginPath(); X.moveTo(64, -48); X.lineTo(64, yy - 10); X.stroke(); X.fillStyle = '#e9e2cf'; X.fillRect(56, yy - 10, 16, 20); X.fillStyle = '#141414'; X.beginPath(); X.arc(64, yy, 4, 0, 7); X.fill(); }
+  } else if (k === 'battle' && m.night) {
+    X.fillStyle = '#dfe8ff'; X.beginPath(); X.arc(54, -34, 10, 0, 7); X.fill(); X.fillStyle = 'rgba(9,12,17,1)'; X.beginPath(); X.arc(58, -37, 9, 0, 7); X.fill();
+    X.fillStyle = '#2a2d36'; X.fillRect(-70, -30, 60, 60); X.fillRect(10, -14, 60, 44);
+    X.fillStyle = '#ffb040'; for (const [x, y] of [[-60, -20], [-36, 4], [24, -4]]) { X.globalAlpha = .6 + .4 * Math.sin(T * 5 + x); X.fillRect(x, y, 14, 14); } X.globalAlpha = 1;
+    X.fillStyle = 'rgba(255,240,200,.18)'; X.beginPath(); X.moveTo(0, 46); X.lineTo(-40, -20); X.lineTo(30, -20); X.closePath(); X.fill();
   } else if (k === 'battle') {
     X.fillStyle = '#6d665c'; X.fillRect(-70, -40, 60, 70); X.fillRect(10, -20, 60, 50);
     X.fillStyle = '#1b1c1e'; for (const [x, y] of [[-60, -30], [-36, -30], [-60, -6], [-36, -6], [20, -10], [44, -10]]) X.fillRect(x, y, 14, 14);
     const up = clamp(Math.sin(T * 2) * 2, 0, 1); X.save(); X.beginPath(); X.rect(-36, -30, 14, 14); X.clip(); X.fillStyle = '#3c4430'; X.beginPath(); X.arc(-29, -16 - up * 8 + 4, 4, 0, 7); X.fill(); X.fillRect(-34, -12 - up * 8 + 4, 10, 10); X.restore();
     X.fillStyle = '#a8946a'; for (let i = 0; i < 6; i++) X.fillRect(-60 + i * 22, 30, 20, 8);
+  } else if (k === 'sniper' && m.wind) {
+    X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.arc(0, 0, 34, 0, 7); X.moveTo(-44, 0); X.lineTo(44, 0); X.moveTo(0, -44); X.lineTo(0, 44); X.stroke();
+    X.strokeStyle = 'rgba(159,220,255,.8)'; X.lineWidth = 2; for (let j = 0; j < 3; j++) { const ox = ((T * 60 + j * 40) % 120) - 60; X.beginPath(); X.moveTo(ox - 16, -20 + j * 20); X.lineTo(ox + 16, -20 + j * 20); X.stroke(); }
+    X.fillStyle = '#ff6a12'; X.beginPath(); X.arc(10, 4, 8, 0, 7); X.fill();
   } else if (k === 'sniper') {
     X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.arc(0, 0, 34, 0, 7); X.moveTo(-44, 0); X.lineTo(44, 0); X.moveTo(0, -44); X.lineTo(0, 44); X.stroke();
     const ox = Math.sin(T) * 8, oy = Math.cos(T * .8) * 5; X.fillStyle = '#ff6a12'; X.beginPath(); X.arc(ox, oy, 10, 0, 7); X.fill(); X.strokeStyle = '#fff'; X.lineWidth = 2; X.beginPath(); X.arc(ox, oy, 6, 0, 7); X.stroke();
@@ -2943,9 +3188,10 @@ SCENES.select = {
     drawBg(.5); backBtn(); walletBar();
     header('MISSION SELECT', '作戦をえらぶ', 150, 30);
     // タブ
-    const tabs = [['train', '訓練', 'TRAINING'], ['mini', 'ミニゲーム', 'MINI GAMES']];
+    const tabs = [['train', '訓練', 'TRAINING'], ['adv', '応用', 'ADVANCED'], ['mini', 'ミニゲーム', 'MINI GAMES']];
+    rateBadge(W - 230, 80);
     tabs.forEach(([k, jp, en], i) => {
-      const x = 40 + i * 190, y = 84, w = 180, h = 38, on = this.tab === k;
+      const tw0 = Math.min(180, (W - 300) / 3), x = 40 + i * (tw0 + 10), y = 84, w = tw0, h = 38, on = this.tab === k;
       X.fillStyle = on ? 'rgba(255,176,32,.16)' : 'rgba(10,13,19,.7)'; cham(x, y, w, h, 8); X.fill();
       X.strokeStyle = on ? UI.amber : 'rgba(255,255,255,.15)'; X.lineWidth = 1; cham(x + .5, y + .5, w - 1, h - 1, 8); X.stroke();
       if (on) { X.fillStyle = UI.amber; X.fillRect(x + 8, y + h - 3, w - 16, 3); }
@@ -2953,37 +3199,52 @@ SCENES.select = {
       text(String(MODES.filter(m => m.grp === k).length), x + w - 16, y + 20, 18, on ? UI.amber : UI.sub, 'right', 700, EN);
       BTNS.push({ id: 'tab:' + k, x, y, w, h });
     });
-    const L = this.list(), n = L.length, gap = 12, cw = Math.min(240, (W - 80 - gap * (n - 1)) / n), x0 = W / 2 - (cw * n + gap * (n - 1)) / 2, y0 = 136, ch = H - y0 - 54;
+    const L = this.list(), n = L.length, gap = 12;
+    let cw = Math.min(240, (W - 80 - gap * (n - 1)) / n), ch = H - 136 - 54, cols = n, compact = false;
+    if (cw < 168) { compact = true; cols = 3; cw = (W - 80 - gap * 2) / 3; ch = (H - 136 - 54 - gap) / 2; }
+    const rows = Math.ceil(n / cols), x0 = W / 2 - (cw * cols + gap * (cols - 1)) / 2, y0 = 136;
     L.forEach((m, i) => {
-      const x = x0 + i * (cw + gap), hov = inR({ x, y: y0, w: cw, h: ch }, PTR.x, PTR.y) && PTR.type === 'mouse', prs = PTR.down && PTR.btn === 'mode:' + m.k;
+      const x = x0 + (i % cols) * (cw + gap), yy = y0 + Math.floor(i / cols) * (ch + gap);
+      const hov = inR({ x, y: yy, w: cw, h: ch }, PTR.x, PTR.y) && PTR.type === 'mouse', prs = PTR.down && PTR.btn === 'mode:' + m.k;
       const col = MODE_COL[m.k];
-      X.save(); X.translate(x, y0 + (hov ? -4 : 0) + (prs ? 2 : 0));
+      X.save(); X.translate(x, yy + (hov ? -3 : 0) + (prs ? 2 : 0));
       X.fillStyle = hov ? 'rgba(20,26,34,.92)' : 'rgba(9,12,17,.86)'; cham(0, 0, cw, ch, 16); X.fill();
       X.strokeStyle = hov ? col : 'rgba(255,255,255,.15)'; X.lineWidth = 1; cham(.5, .5, cw - 1, ch - 1, 16); X.stroke();
       X.fillStyle = col; X.fillRect(0, 16, 3, 40);
       spaced(m.code, 16, 20, 11, col, 'left', 700, 2); spaced(m.sub, cw - 14, 20, 9, UI.sub, 'right', 700, 1);
-      text(m.name, 16, 44, Math.min(22, (cw - 30) / m.name.length * .98), '#fff', 'left', 900);
-      X.save(); X.translate(cw / 2, 112); modeArt(m, cw, 90); X.restore();
-      X.fillStyle = 'rgba(255,255,255,.08)'; X.fillRect(14, 166, cw - 28, 1);
-      text(m.kind === 'quick' ? m.rounds + ' ROUNDS' : m.kind === 'skeet' ? m.clays + ' CLAYS' : m.time + ' SEC', 16, 184, 16, '#fff', 'left', 700, EN);
-      wrapText(m.desc, 16, 208, cw - 30, 12, '#b9c3d2', 17, 'left');
-      const tk = m.track.filter(t => t[1] === 'ticket').reduce((a, t) => a + t[2], 0), ry = ch - 64;
-      X.fillStyle = 'rgba(255,255,255,.05)'; X.fillRect(10, ry - 14, cw - 20, 28);
-      ticketIcon(26, ry, 7); text('最大×' + tk, 38, ry + 1, 12, '#fff', 'left', 800);
-      chipIcon(cw / 2 + 14, ry, 7); text('×' + m.chip + '/ヒット', cw / 2 + 26, ry + 1, 12, '#fff', 'left', 800);
-      const b = SV.best[m.k];
+      text(m.name, 16, 44, Math.min(22, (cw - (compact ? 120 : 30)) / m.name.length * .98), '#fff', 'left', 900);
+      const tk = m.track.filter(t => t[1] === 'ticket').reduce((a, t) => a + t[2], 0), b = SV.best[m.k];
+      const len = m.kind === 'quick' ? m.rounds + ' ROUNDS' : m.kind === 'skeet' ? m.clays + ' CLAYS' : m.surv ? 'ENDLESS' : m.time + ' SEC';
       let bs = b ? `BEST ${fmt(b.score)}` : 'NO RECORD';
       if (m.k === 'quick' && SV.best2.quick) bs += '  ' + SV.best2.quick + 'ms';
-      text(bs, 16, ch - 24, 12, b ? '#ffe9a8' : '#6b7383', 'left', 700, EN);
-      if (b) { const r = b.score >= m.rankS ? 'S' : b.score >= m.rankA ? 'A' : b.score >= m.rankB ? 'B' : 'C'; text(r, cw - 16, ch - 24, 18, { S: '#ffd447', A: '#ff7de9', B: '#46e8ff', C: '#9aa3c8' }[r], 'right', 700, EN); }
+      const rk = b ? (b.score >= m.rankS ? 'S' : b.score >= m.rankA ? 'A' : b.score >= m.rankB ? 'B' : 'C') : null, rkc = { S: '#ffd447', A: '#ff7de9', B: '#46e8ff', C: '#9aa3c8' };
+      if (!compact) {
+        X.save(); X.translate(cw / 2, 112); modeArt(m, cw, 90); X.restore();
+        X.fillStyle = 'rgba(255,255,255,.08)'; X.fillRect(14, 166, cw - 28, 1);
+        text(len, 16, 184, 16, '#fff', 'left', 700, EN);
+        wrapText(m.desc, 16, 208, cw - 30, 12, '#b9c3d2', 17, 'left');
+        const ry = ch - 64;
+        X.fillStyle = 'rgba(255,255,255,.05)'; X.fillRect(10, ry - 14, cw - 20, 28);
+        ticketIcon(26, ry, 7); text('最大×' + tk, 38, ry + 1, 12, '#fff', 'left', 800);
+        chipIcon(cw / 2 + 14, ry, 7); text('×' + m.chip + '/ヒット', cw / 2 + 26, ry + 1, 12, '#fff', 'left', 800);
+        text(bs, 16, ch - 24, 12, b ? '#ffe9a8' : '#6b7383', 'left', 700, EN);
+        if (rk) text(rk, cw - 16, ch - 24, 18, rkc[rk], 'right', 700, EN);
+      } else {
+        X.save(); X.translate(cw - 62, 58); X.scale(.62, .62); modeArt(m, cw, 90); X.restore();
+        text(len, 16, 72, 14, '#fff', 'left', 700, EN);
+        wrapText(m.desc, 16, 94, cw - 30, 11, '#b9c3d2', 15, 'left');
+        text(bs, 16, ch - 18, 11, b ? '#ffe9a8' : '#6b7383', 'left', 700, EN);
+        ticketIcon(cw - 92, ch - 18, 6); text('×' + tk, cw - 82, ch - 17, 11, '#fff', 'left', 800);
+        if (rk) text(rk, cw - 16, ch - 18, 16, rkc[rk], 'right', 700, EN);
+      }
       X.restore();
-      BTNS.push({ id: 'mode:' + m.k, x, y: y0, w: cw, h: ch });
+      BTNS.push({ id: 'mode:' + m.k, x, y: yy, w: cw, h: ch });
     });
     text('カードをえらぶとスタート  ・  キーボードの 1〜' + n + ' でもえらべます  ・  Tab で切りかえ', W / 2, H - 26, 12, 'rgba(255,255,255,.55)', 'center', 700);
   },
   start(m) { requestLock(); go('play', m); },
   button(id) { if (id === 'back') go('home'); else if (id.startsWith('tab:')) this.tab = id.slice(4); else if (id.startsWith('mode:')) this.start(MODES.find(m => m.k === id.slice(5))); },
-  key(k) { if (k === 'Escape') go('home'); if (k === 'Tab') this.tab = this.tab === 'train' ? 'mini' : 'train'; const L = this.list(); if (k.length === 1 && k >= '1' && k <= String(L.length)) this.start(L[+k - 1]); },
+  key(k) { if (k === 'Escape') go('home'); if (k === 'Tab') this.tab = { train: 'adv', adv: 'mini', mini: 'train' }[this.tab]; const L = this.list(); if (k.length === 1 && k >= '1' && k <= String(L.length)) this.start(L[+k - 1]); },
 };
 function wrapText(s, x, y, maxW, size, col, lh, align = 'center') {
   X.font = `700 ${size}px ${FONT}`; let line = '', yy = y;
@@ -2997,7 +3258,7 @@ function wrapText(s, x, y, maxW, size, col, lh, align = 'center') {
 // ============================================================
 SCENES.result = {
   world: 'indoor',
-  enter(r) { this.r = r; this.t = 0; this.shown = 0; this.stamped = false; this.trackP = 0; this.tickT = 0; this.paid = false; bgmPlay('menu'); },
+  enter(r) { this.r = r; this.t = 0; this.shown = 0; this.stamped = false; this.trackP = 0; this.tickT = 0; this.paid = false; this.rated = false; bgmPlay('menu'); },
   update(dt) {
     this.t += dt; const t = this.t, r = this.r;
     if (t > .6 && t < 1.9) { this.tickT -= dt; if (this.tickT <= 0) { this.tickT = .05; SE.tick(); } }
@@ -3006,6 +3267,7 @@ SCENES.result = {
     const reachedNow = r.mode.track.filter(tr => tr[0] <= cur).length;
     if (reachedNow > this.shown) { this.shown = reachedNow; SE.reward(); }
     if (t > 4.6 && !this.paid) { this.paid = true; SE.gold(); }
+    if (t > 5.2 && !this.rated) { this.rated = true; if (r.tierUp) { SE.fanfare(2); toast('ランクアップ！ ' + r.tierUp.jp + '  武器チケット+1', '#ffe14d', H / 2 - 30); } else if (r.newM && r.newM.length) { SE.reward(); toast('ミッション達成 ' + r.newM.length + '件！ ミッション画面で受け取れます', '#7fffb0', H / 2 - 30); } }
   },
   skip() { if (this.t < 5) { this.t = 5; this.stamped = true; this.paid = true; this.shown = this.r.mode.track.filter(tr => tr[0] <= this.r.hits).length; } },
   down() { this.skip(); },
@@ -3014,6 +3276,12 @@ SCENES.result = {
     drawBg(.6);
     const a = easeOut(t / .5); X.save(); X.globalAlpha = a; X.translate((1 - a) * -40, 0);
     header('DEBRIEF  //  ' + r.mode.code, '結果  ' + r.mode.name, 40, 32); X.restore();
+    // レート
+    { const ka = clamp((t - 4.6) / .8, 0, 1), cur = Math.round(lerp(r.rateBefore, r.rateAfter, easeOut(ka))), tr = tierOf(cur), x = W - 250, y = 18, w = 210;
+      tpanel(x, y, w, 56, { a: .85, acc: tr.col, ticks: false, c: 9 }); tierIcon(x + 24, y + 28, 15, tr);
+      spaced('RATE', x + 48, y + 16, 9, tr.col, 'left', 700, 2); text(tr.jp, x + 48, y + 38, 12, '#fff', 'left', 900);
+      text(String(cur), x + w - 14, y + 24, 22, '#fff', 'right', 700, EN);
+      if (t > 4.6) text((r.rd >= 0 ? '+' : '') + r.rd, x + w - 14, y + 44, 13, r.rd >= 0 ? '#7fffb0' : '#ff8a9a', 'right', 700, EN); }
     // 左：当てた数
     const lw = Math.min(360, W * .34), lx = 40, top = 96, ph = 300;
     tpanel(lx, top, lw, ph, { acc: UI.cyan });
@@ -3057,9 +3325,10 @@ SCENES.result = {
       text('チップボーナス +' + r.bonusPct + '%' + (r.accMult > 1 ? '   命中率ボーナス ×' + r.accMult : ''), rx + 24, top + 226, 12, '#ffe9a8', 'left', 800);
       const cy = top + 266; chipIcon(rx + 36, cy, 13); text('+' + fmt(r.total * easeOut(ka)), rx + 56, cy + 1, 30, '#7ff7ff', 'left', 700, EN);
       if (r.tickets) { ticketIcon(rx + rw - 110, cy, 12); text('×' + r.tickets, rx + rw - 92, cy + 1, 28, '#ffd447', 'left', 700, EN); }
-      if (r.lifeTickets) text('累計ボーナス チケット+' + r.lifeTickets, rx + rw - 20, top + 140, 11, '#ffd447', 'right', 800);
+      if (r.lifeTickets) text('累計ボーナス チケット+' + r.lifeTickets, rx + rw - 20, cy - 26, 11, '#ffd447', 'right', 800);
       X.restore();
     }
+    if (t >= 5 && r.newM && r.newM.length) { const msg = 'ミッション達成：' + r.newM[0].title + (r.newM.length > 1 ? ' ほか' + (r.newM.length - 1) + '件' : ''); X.fillStyle = 'rgba(8,24,16,.85)'; X.font = `800 13px ${FONT}`; const mw = Math.min(W - 80, X.measureText(msg).width + 40); cham(W / 2 - mw / 2, H - 140, mw, 28, 7); X.fill(); X.fillStyle = UI.green; X.fillRect(W / 2 - mw / 2, H - 133, 3, 14); text(msg, W / 2, H - 126, 13, '#bfffd8', 'center', 800); }
     if (t >= 5) {
       const by = H - 102, bw2 = Math.min(220, (W - 120) / 3);
       button('again', W / 2 - bw2 * 1.5 - 12, by, bw2, 60, 'もう一回', { style: 'primary', size: 20, tag: 'RETRY', sub: r.mode.name });
@@ -3082,63 +3351,97 @@ function rollRarity(minR = 0) {
   let tot = 0; for (let i = minR; i < 4; i++) tot += RAR[i].w; let x = Math.random() * tot;
   for (let i = minR; i < 4; i++) { x -= RAR[i].w; if (x <= 0) return i; } return 3;
 }
-function doPull(n) {
-  const res = [];
+function doPull(n, bk) {
+  const B = BANNER[bk || 'custom'], res = [];
   for (let i = 0; i < n; i++) {
-    SV.pity++;
-    let r = SV.pity >= PITY ? rollRarity(2) : rollRarity();
-    if (n === 10 && i === 9 && !res.some(x => x.rar >= 1) && r < 1) r = rollRarity(1);
-    if (r >= 2) SV.pity = 0;
-    const pool = ITEMS.filter(it => it.rar === r && !it.start), it = pick(pool);
-    const lv = SV.owned[it.id] || 0, o = { it, rar: r, isNew: !lv, lv: lv, refund: 0 };
-    if (!lv) SV.owned[it.id] = 1; else if (lv < MAXLV) { SV.owned[it.id] = lv + 1; o.lvUp = lv + 1; } else { o.refund = RAR[r].refund; SV.chips += o.refund; }
+    SV.pityB[B.k] = (SV.pityB[B.k] || 0) + 1;
+    let r = SV.pityB[B.k] >= B.pity ? rollRarity(2) : rollRarity();
+    if (n > 1 && i === n - 1 && !res.some(x => x.rar >= 1) && r < 1) r = rollRarity(1);
+    if (r >= 2) SV.pityB[B.k] = 0;
+    let pool = bannerPool(B, r); if (!pool.length) pool = bannerPool(B, 0);
+    const it = pick(pool);
+    const lv = SV.owned[it.id] || 0, o = { it, rar: it.rar, isNew: !lv, lv: lv, refund: 0 };
+    if (!lv) SV.owned[it.id] = 1; else if (lv < MAXLV) { SV.owned[it.id] = lv + 1; o.lvUp = lv + 1; } else { o.refund = RAR[it.rar].refund; SV.chips += o.refund; }
     res.push(o);
   }
-  SV.pulls += n; save(); return res;
+  SV.pulls += n; SV.st.pulls += n; save(); return res;
+}
+function canPay(B, n) {
+  const multi = n > 1, cost = multi ? B.costN : B.cost1;
+  if (B.cur === 'wt') return SV.wt >= cost ? 'wt' : null;
+  const tk = multi ? 10 : 1;
+  if (SV.tickets >= tk) return 'ticket';
+  return SV.chips >= cost ? 'chip' : null;
+}
+function payText(B, n) {
+  const multi = n > 1;
+  if (B.cur === 'wt') return '武器チケット ' + (multi ? B.costN : B.cost1) + '枚';
+  const tk = multi ? 10 : 1; return SV.tickets >= tk ? 'チケット ' + tk + '枚' : 'チップ ' + fmt(multi ? B.costN : B.cost1);
 }
 SCENES.gacha = {
-  enter() { bgmPlay('gacha'); },
+  bk: 'custom',
+  enter(a) { bgmPlay('gacha'); if (a && a.bk) this.bk = a.bk; },
   update() { },
   draw() {
-    drawGachaBg(T, '#ff4fd8', .5);
-    backBtn(); walletBar(); header('SUPPLY DROP', '補給ガチャ', 150, 30, UI.pink);
+    const B = BANNER[this.bk];
+    drawGachaBg(T, B.col, .5);
+    backBtn(); walletBar(); header('SUPPLY DROP', '補給ガチャ', 150, 30, B.col);
+    // 3つのガチャのタブ
+    const tw = Math.min(210, (W - 80) / 3 - 8);
+    BANNERS.forEach((b, i) => {
+      const x = 40 + i * (tw + 10), y = 84, on = b.k === this.bk;
+      X.fillStyle = on ? 'rgba(255,255,255,.1)' : 'rgba(10,13,19,.75)'; cham(x, y, tw, 38, 8); X.fill();
+      X.strokeStyle = on ? b.col : 'rgba(255,255,255,.15)'; X.lineWidth = 1; cham(x + .5, y + .5, tw - 1, 37, 8); X.stroke();
+      if (on) { X.fillStyle = b.col; X.fillRect(x + 8, y + 35, tw - 16, 3); }
+      spaced(b.en, x + 14, y + 13, 9, on ? b.col : UI.sub, 'left', 700, 2); text(b.name, x + 14, y + 28, 14, on ? '#fff' : '#b8c2d0', 'left', 900);
+      if (b.k === 'weapon') { wtIcon(x + tw - 40, y + 19, 7); text('×' + SV.wt, x + tw - 28, y + 20, 12, '#fff', 'left', 700, EN); }
+      BTNS.push({ id: 'bn:' + b.k, x, y, w: tw, h: 38 });
+    });
     // バナー
-    const bw = Math.min(620, W - 300), bh = 300, bx = W / 2 - bw / 2 - 70, by = 96;
+    const bw = Math.min(600, W - 300), bh = 262, bx = 40, by = 132;
     X.save(); cham(bx, by, bw, bh, 22); X.clip();
-    const g = X.createLinearGradient(bx, by, bx + bw, by + bh); g.addColorStop(0, '#2a0b5a'); g.addColorStop(.5, '#5a1070'); g.addColorStop(1, '#0b2a6a'); X.fillStyle = g; X.fillRect(bx, by, bw, bh);
+    const g = X.createLinearGradient(bx, by, bx + bw, by + bh);
+    const grad = { weapon: ['#3a0b10', '#5a1020', '#160a1a'], custom: ['#0b2440', '#103a5a', '#0b1630'], skin: ['#2a0b5a', '#5a1070', '#0b2a6a'] }[B.k];
+    g.addColorStop(0, grad[0]); g.addColorStop(.5, grad[1]); g.addColorStop(1, grad[2]); X.fillStyle = g; X.fillRect(bx, by, bw, bh);
     X.save(); X.translate(bx + bw * .62, by + bh * .55); X.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 14; i++) { X.rotate(Math.PI / 7); X.fillStyle = hsl((T * 40 + i * 25) % 360, 100, 60, .1); X.beginPath(); X.moveTo(0, 0); X.lineTo(600, -40); X.lineTo(600, 40); X.fill(); }
+    for (let i = 0; i < 14; i++) { X.rotate(Math.PI / 7); X.fillStyle = B.col; X.globalAlpha = .06; X.beginPath(); X.moveTo(0, 0); X.lineTo(600, -40); X.lineTo(600, 40); X.fill(); }
     X.restore();
-    pedestal(bx + bw * .6, by + bh * .8, 140, '#ff7de9');
-    gun3D(bx + bw * .18, by + 10, bw * .84, bh - 30, SHOWCASE_EQ, { zoom: .78 });
+    pedestal(bx + bw * .6, by + bh * .82, 140, B.col);
+    gun3D(bx + bw * .2, by + 10, bw * .82, bh - 30, B.show, { zoom: .8 });
     X.restore();
-    X.strokeStyle = 'rgba(255,214,248,.7)'; X.lineWidth = 1.5; cham(bx + .5, by + .5, bw - 1, bh - 1, 22); X.stroke(); ticks(bx - 4, by - 4, bw + 8, bh + 8, UI.pink, 12, 2);
-    X.save(); X.translate(bx + 26, by + 46); X.transform(1, 0, -.15, 1, 0, 0);
-    spaced('SUPPLY DROP  //  NEON CORE', 2, -14, 11, '#ffd6f8', 'left', 700, 3); textO('ネオンコア', 0, 14, 36, '#fff', 'rgba(60,0,60,.6)', 5, 'left', 900); textO('補給ガチャ', 0, 56, 36, '#ffe14d', 'rgba(80,30,0,.6)', 5, 'left', 900); X.restore();
-    X.fillStyle = 'rgba(0,0,0,.5)'; cham(bx + 22, by + bh - 88, 210, 64, 10); X.fill();
-    rarBadge(bx + 40, by + bh - 68, 3, .9); text('出現率 2%', bx + 82, by + bh - 68, 15, '#fff', 'left', 900);
-    text('UR 全9種を集めよう', bx + 34, by + bh - 40, 13, '#ffd6f8', 'left', 800);
+    X.strokeStyle = 'rgba(255,255,255,.5)'; X.lineWidth = 1.2; cham(bx + .5, by + .5, bw - 1, bh - 1, 22); X.stroke(); ticks(bx - 4, by - 4, bw + 8, bh + 8, B.col, 12, 2);
+    X.save(); X.translate(bx + 26, by + 40); X.transform(1, 0, -.15, 1, 0, 0);
+    spaced(B.en, 2, -14, 11, B.col, 'left', 700, 3); textO(B.name, 0, 16, 32, '#fff', 'rgba(0,0,0,.6)', 5, 'left', 900); X.restore();
+    text(B.tag, bx + 26, by + 92, 12, '#dfe6f0', 'left', 800);
+    const ur = bannerPool(B, 3);
+    X.fillStyle = 'rgba(0,0,0,.5)'; cham(bx + 22, by + bh - 70, 230, 50, 10); X.fill();
+    rarBadge(bx + 40, by + bh - 54, 3, .85); text('出現率 2%', bx + 74, by + bh - 54, 14, '#fff', 'left', 900);
+    text('UR：' + ur.map(i => i.name).join('・'), bx + 34, by + bh - 32, 11, '#ffd6f8', 'left', 800);
     // 確定まで
-    tpanel(bx, by + bh + 14, bw, 38, { a: .85, acc: UI.pink, ticks: false, c: 8 });
-    text(`あと ${PITY - SV.pity} 回で SSR以上 確定`, bx + bw / 2 - 40, by + bh + 34, 15, '#ffe14d', 'center', 900);
-    X.fillStyle = 'rgba(255,255,255,.12)'; X.fillRect(bx + bw - 150, by + bh + 31, 120, 5); X.fillStyle = '#ffe14d'; X.fillRect(bx + bw - 150, by + bh + 31, 120 * SV.pity / PITY, 5);
+    const pi = SV.pityB[B.k] || 0;
+    tpanel(bx, by + bh + 12, bw, 34, { a: .85, acc: B.col, ticks: false, c: 8 });
+    text(`あと ${B.pity - pi} 回で SSR以上 確定`, bx + 20, by + bh + 30, 14, '#ffe14d', 'left', 900);
+    X.fillStyle = 'rgba(255,255,255,.12)'; X.fillRect(bx + bw - 150, by + bh + 27, 120, 5); X.fillStyle = '#ffe14d'; X.fillRect(bx + bw - 150, by + bh + 27, 120 * pi / B.pity, 5);
     // ボタン
     const rx = bx + bw + 24, rw = W - rx - 24;
-    const t1 = SV.tickets >= 1, c1 = SV.chips >= GACHA_COST1, t10 = SV.tickets >= 10, c10 = SV.chips >= GACHA_COST10;
-    button('pull1', rx, by + 4, rw, 92, '1回引く', { style: 'cyan', size: 24, tag: 'SINGLE', sub: t1 ? 'チケット 1枚' : 'チップ ' + GACHA_COST1, disabled: !(t1 || c1) });
-    button('pull10', rx, by + 112, rw, 110, '10回引く', { style: 'gold', size: 28, tag: 'TEN PULL', sub: t10 ? 'チケット 10枚' : 'チップ ' + fmt(GACHA_COST10), disabled: !(t10 || c10), sweep: true, pulse: t10 || c10, badge: 'SR以上1つ確定' });
-    button('rates', rx, by + 238, rw, 44, '提供割合', { style: 'dark', size: 15 });
-    if (!(t1 || c1)) text('射撃でチップを集めよう', rx + rw / 2, by + 306, 13, '#ff9ab0', 'center', 800);
-    text('チップとチケットはゲームの中だけで手に入ります', W / 2, H - 24, 12, 'rgba(255,255,255,.55)', 'center', 700);
+    const p1 = canPay(B, 1), pn = canPay(B, B.n);
+    button('pull1', rx, by + 4, rw, 84, '1回引く', { style: 'cyan', size: 22, tag: 'SINGLE', sub: payText(B, 1), disabled: !p1 });
+    button('pullN', rx, by + 100, rw, 104, B.n + '回引く', { style: 'gold', size: 26, tag: B.n + ' PULL', sub: payText(B, B.n), disabled: !pn, sweep: !!pn, pulse: !!pn, badge: 'SR以上1つ確定' });
+    button('rates', rx, by + 216, rw, 40, '提供割合', { style: 'dark', size: 14 });
+    if (B.cur === 'wt' && !p1) wrapText('武器チケットは、ハードミッション・統計の報酬・レートのランクアップでもらえます。', rx + 4, by + 278, rw - 8, 11, '#ff9ab0', 16, 'left');
+    else if (!p1) text('射撃でチップを集めよう', rx + rw / 2, by + 280, 12, '#ff9ab0', 'center', 800);
+    text('チップ・チケット・武器チケットはゲームの中だけで手に入ります', W / 2, H - 18, 11, 'rgba(255,255,255,.5)', 'center', 700);
   },
   button(id) {
+    const B = BANNER[this.bk];
     if (id === 'back') go('home');
-    else if (id === 'rates') openRates();
-    else if (id === 'pull1' || id === 'pull10') {
-      const n = id === 'pull1' ? 1 : 10;
-      if (SV.tickets >= n) SV.tickets -= n; else if (SV.chips >= (n === 1 ? GACHA_COST1 : GACHA_COST10)) SV.chips -= n === 1 ? GACHA_COST1 : GACHA_COST10; else return;
-      go('gachaAnim', { res: doPull(n), n });
-    } else if (id.endsWith(':dis')) toast('チップが足りません。射撃で集めよう！', '#ff9ab0');
+    else if (id.startsWith('bn:')) { this.bk = id.slice(3); }
+    else if (id === 'rates') openRates(B);
+    else if (id === 'pull1' || id === 'pullN' || id === 'pull10') {
+      const n = id === 'pull1' ? 1 : B.n, how = canPay(B, n); if (!how) return;
+      if (how === 'wt') SV.wt -= n === 1 ? B.cost1 : B.costN; else if (how === 'ticket') SV.tickets -= n === 1 ? 1 : 10; else SV.chips -= n === 1 ? B.cost1 : B.costN;
+      go('gachaAnim', { res: doPull(n, B.k), n, bk: B.k });
+    } else if (id.endsWith(':dis')) toast(B.cur === 'wt' ? '武器チケットが足りません。ミッションや統計の報酬で集めよう' : 'チップが足りません。射撃で集めよう！', '#ff9ab0');
   },
   key(k) { if (k === 'Escape') go('home'); },
 };
@@ -3193,7 +3496,7 @@ SCENES.gachaAnim = {
           this.flipT -= dt;
           if (this.flipT <= 0) {
             this.flipped++;
-            if (this.flipped >= this.n) { this.done = true; if (this.n === 10) SE.fanfare(Math.min(this.maxR, 1)); }
+            if (this.flipped >= this.n) { this.done = true; if (this.n > 1) SE.fanfare(Math.min(this.maxR, 1)); }
             else { const c = this.cards[this.flipped]; c.flipStart = this.ct; SE.flip(c.r.rar); this.flipT = c.r.rar >= 2 ? .5 : .16; if (c.r.rar >= 2 && this.n > 1) this.pendingShow = { idx: this.flipped, at: this.ct + .32 }; if (this.n === 1 && c.r.rar >= 2) { burst(W / 2, H / 2 - 20, rcol(c.r.rar, T), 50, 600, 'star', { size: 7, life: 1.1 }); this.shake = 8; } }
           }
         }
@@ -3232,8 +3535,8 @@ SCENES.gachaAnim = {
   },
   layout(i) {
     if (this.n === 1) return { x: W / 2, y: H / 2 - 20, w: 210, h: 280 };
-    const cw = Math.min(126, (W - 120) / 5 - 14), ch = cw * 1.36, gap = 14, x0 = W / 2 - (cw * 5 + gap * 4) / 2 + cw / 2;
-    return { x: x0 + (i % 5) * (cw + gap), y: H / 2 - 36 + (Math.floor(i / 5) - .5) * (ch + gap), w: cw, h: ch };
+    const cw = Math.min(126, (W - 120) / 5 - 14), ch = cw * 1.36, gap = 14, x0 = W / 2 - (cw * 5 + gap * 4) / 2 + cw / 2, rows = Math.ceil(this.n / 5);
+    return { x: x0 + (i % 5) * (cw + gap), y: H / 2 - 36 + (rows === 1 ? 0 : (Math.floor(i / 5) - .5) * (ch + gap)), w: cw, h: ch };
   },
   drawCards() {
     const ct = this.ct;
@@ -3269,7 +3572,7 @@ SCENES.gachaAnim = {
       const news = this.res.filter(r => r.isNew).length, ups = this.res.filter(r => r.lvUp).length, ref = this.res.reduce((a, r) => a + r.refund, 0);
       let sum = `NEW ${news}`; if (ups) sum += `  ・  レベルアップ ${ups}`; if (ref) sum += `  ・  最大レベルのためチップ +${ref}`;
       text(sum, W / 2, this.n === 1 ? 46 : 40, 15, '#ffe9a8', 'center', 900);
-      const by = H - 76, can = this.n === 1 ? (SV.tickets >= 1 || SV.chips >= GACHA_COST1) : (SV.tickets >= 10 || SV.chips >= GACHA_COST10);
+      const by = H - 76, can = !!canPay(BANNER[SCENES.gacha.bk], this.n);
       button('again', W / 2 - 330, by, 210, 56, 'もう一回', { style: 'gold', size: 22, disabled: !can, sub: this.n + '回' });
       button('custom', W / 2 - 105, by, 210, 56, '武器庫で装備', { style: 'cyan', size: 18, tag: 'ARMORY' });
       button('back2', W / 2 + 120, by, 210, 56, 'ガチャにもどる', { style: 'dark', size: 17 });
@@ -3277,7 +3580,7 @@ SCENES.gachaAnim = {
   },
   button(id) {
     if (id === 'skip') this.skipAll();
-    else if (id === 'again') SCENES.gacha.button(this.n === 1 ? 'pull1' : 'pull10');
+    else if (id === 'again') SCENES.gacha.button(this.n === 1 ? 'pull1' : 'pullN');
     else if (id === 'custom') go('custom', { focus: this.res.slice().sort((a, b) => b.rar - a.rar)[0].it });
     else if (id === 'back2') go('gacha');
     else if (id.endsWith(':dis')) toast('チップが足りません', '#ff9ab0');
@@ -3382,6 +3685,7 @@ SCENES.custom = {
       if (own) { X.save(); cham(x, y, cw, chh, 10); X.clip(); drawItemIcon(it, x + cw / 2, y + 44, Math.min(cw * .78, 92), T); X.restore(); }
       else { X.save(); X.fillStyle = 'rgba(255,255,255,.05)'; X.beginPath(); X.arc(x + cw / 2, y + 44, 26, 0, 7); X.fill(); text('?', x + cw / 2, y + 46, 30, 'rgba(255,255,255,.3)', 'center', 700, EN); X.restore(); }
       rarBadge(x + 22, y + 14, it.rar, .7);
+      if (!own && it.excl) { X.fillStyle = 'rgba(255,176,32,.9)'; cham(x + cw / 2 - 30, y + 72, 60, 16, 4); X.fill(); text('ミッション限定', x + cw / 2, y + 80, 9, '#17120a', 'center', 900); }
       const code = itemCode(it); if (code && code !== '---') text(code, x + cw - 8, y + 14, 10, own ? UI.amber : '#59606c', 'right', 700, EN);
       if (own && own > 1) text('Lv' + own, x + cw - 8, y + 28, 10, '#ffe14d', 'right', 700, EN);
       text(own ? it.name : '？？？', x + cw / 2, y + chh - 13, Math.min(13, (cw - 10) / Math.max(5, it.name.length) * 1.1), own ? '#fff' : '#6b7383', 'center', 800);
@@ -3405,7 +3709,7 @@ SCENES.custom = {
       if (own) {
         wrapText(it.desc, rx + 16, dy + 46, rw - 32, 12, '#cfd6e6', 17, 'left');
         text(modText(it), rx + 16, dy + 72, 12, '#7fffb0', 'left', 800);
-      } else { text('まだ持っていません。ガチャで出ます。', rx + 16, dy + 48, 13, '#9aa3b8', 'left', 700); text(SLOTNAME[it.slot] + ' ・ ' + RAR[it.rar].name, rx + 16, dy + 70, 12, '#6b7383', 'left', 700); }
+      } else { text(it.excl ? 'ミッションの報酬でしか手に入りません。' : 'まだ持っていません。' + (it.slot === 'frame' ? '武器ガチャ' : ['skin', 'fx', 'charm'].includes(it.slot) ? 'スキンガチャ' : 'カスタムガチャ') + 'で出ます。', rx + 16, dy + 48, 13, it.excl ? '#ffb020' : '#9aa3b8', 'left', 700); text(SLOTNAME[it.slot] + ' ・ ' + RAR[it.rar].name, rx + 16, dy + 70, 12, '#6b7383', 'left', 700); }
     }
   },
   button(id) {
@@ -3498,25 +3802,26 @@ function openHelp() {
         helpIcon(l[0], cx, cy, 40);
         text(l[1], cx + 32, cy - 8, 14, '#fff', 'left', 900); text(l[2], cx + 32, cy + 11, 11, '#b9c3d2', 'left', 700);
       });
-      wrapText('スナイパー：80〜420m先のオレンジの鉄板やシルエットを狙います。遠いほど弾が落ちるので、スコープの目もり（2＝200m）で少し上を。的の上の▼と距離が目印です。当てた数が報酬ラインに届くとチップやチケットがもらえ、補給ガチャで銃のパーツを集められます。', x + 24, y + h - 64, w - 48, 12, '#ffe9a8', 18, 'left');
+      wrapText('スナイパー：80〜420m先のオレンジの鉄板やシルエットを狙います。遠いほど弾が落ちるので、スコープの目もり（2＝200m）で少し上を。的の上の▼と距離が目印です。強風スナイパーは、スコープに出る風の幅だけ風上にずらして撃ちます。当てた数が報酬ラインに届くとチップやチケットがもらえ、武器・カスタム・スキンの3つのガチャで集められます（武器ガチャは武器チケット専用）。遊ぶたびにレートが上下し（上限なし）、ミッションの高難度の報酬には限定の武器やスキンがあります。', x + 24, y + h - 100, w - 48, 12, '#ffe9a8', 18, 'left');
     },
     button(id) { if (id === 'close') MODAL = null; },
     key(k) { if (k === 'Escape') MODAL = null; },
   };
 }
-function openRates() {
+function openRates(B) {
+  B = B || BANNER.custom;
   MODAL = {
     owns: id => id === 'close',
     draw() {
-      const w = Math.min(W - 40, 900), [x, y] = modalFrame('提供割合', w, 480);
+      const w = Math.min(W - 40, 900), [x, y] = modalFrame('提供割合  ' + B.name, w, 480);
       const cw = (w - 40) / 4;
       RAR.forEach((R, r) => {
-        const cx = x + 20 + r * cw, items = ITEMS.filter(i => i.rar === r && !i.start);
+        const cx = x + 20 + r * cw, items = bannerPool(B, r);
         rarBadge(cx + 26, y + 70, r, .95); text(R.w + '%', cx + 56, y + 70, 18, '#fff', 'left', 900, EN);
         text('1つあたり ' + (R.w / items.length).toFixed(2) + '%', cx + 10, y + 96, 11, '#9aa3c8', 'left', 700);
-        items.forEach((it, j) => text(it.name + '（' + SLOTNAME[it.slot] + '）', cx + 10, y + 120 + j * 18.5, 12, SV.owned[it.id] ? '#fff' : '#8a90b8', 'left', 700));
+        items.forEach((it, j) => text(it.name + '（' + SLOTNAME[it.slot] + '）', cx + 10, y + 120 + j * 18.5, Math.min(12, (cw - 16) / ((it.name + SLOTNAME[it.slot]).length + 2) * 1.05), SV.owned[it.id] ? '#fff' : '#8a90b8', 'left', 700));
       });
-      text(`10回引くと SR以上が1つ確定。${PITY}回 SSRが出ないと次は SSR以上が確定。同じパーツはレベルアップ（最大Lv${MAXLV}）、最大のあとはチップに変わります。`, W / 2, y + 456, 12, '#ffe9a8', 'center', 700);
+      wrapText(`${B.n}回引くと SR以上が1つ確定。${B.pity}回 SSRが出ないと次は SSR以上が確定。同じものはレベルアップ（最大Lv${MAXLV}）、最大のあとはチップに変わります。ミッション限定品はガチャでは出ません。`, x + 24, y + 440, w - 48, 12, '#ffe9a8', 18, 'left');
     },
     button(id) { if (id === 'close') MODAL = null; },
     key(k) { if (k === 'Escape') MODAL = null; },
@@ -3540,6 +3845,97 @@ function openRename() {
   inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') ok(); if (e.key === 'Escape') { close(); } };
   setTimeout(() => { inp.focus(); inp.select(); }, 30);
 }
+// ============================================================
+//  ミッションと統計（第4版）
+// ============================================================
+const MTIER = { 1: ['NORMAL', 'ノーマル', '#4dd0ff'], 2: ['HARD', 'ハード', '#ffb020'], 3: ['EXTREME', 'エクストリーム', '#ff4d5e'] };
+SCENES.missions = {
+  world: 'indoor', tab: 'mission', tier: 1,
+  enter(a) { bgmPlay('menu'); if (a && a.tab) this.tab = a.tab; },
+  update() { },
+  draw() {
+    drawBg(.6); backBtn(); walletBar();
+    header('MISSIONS & RECORDS', 'ミッション・統計', 150, 30, UI.green);
+    const tabs = [['mission', 'ミッション', 'MISSIONS', missionsReady()], ['stats', '統計と報酬', 'RECORDS', achReady()]];
+    tabs.forEach(([k, jp, en, n], i) => {
+      const w = 150, x = 40 + i * (w + 10), y = 84, on = this.tab === k;
+      X.fillStyle = on ? 'rgba(77,255,160,.12)' : 'rgba(10,13,19,.75)'; cham(x, y, w, 38, 8); X.fill();
+      X.strokeStyle = on ? UI.green : 'rgba(255,255,255,.15)'; X.lineWidth = 1; cham(x + .5, y + .5, w - 1, 37, 8); X.stroke();
+      if (on) { X.fillStyle = UI.green; X.fillRect(x + 8, y + 35, w - 16, 3); }
+      spaced(en, x + 14, y + 13, 9, on ? UI.green : UI.sub, 'left', 700, 2); text(jp, x + 14, y + 28, 14, on ? '#fff' : '#b8c2d0', 'left', 900);
+      if (n) { X.fillStyle = UI.red; cham(x + w - 40, y + 10, 28, 18, 5); X.fill(); text(String(n), x + w - 26, y + 19, 11, '#fff', 'center', 700, EN); }
+      BTNS.push({ id: 'tab:' + k, x, y, w, h: 38 });
+    });
+    if (this.tab === 'mission') this.drawMissions(); else this.drawStats();
+  },
+  drawMissions() {
+    // 難しさのタブ
+    [1, 2, 3].forEach((tr, i) => {
+      const [en, jp, col] = MTIER[tr], list = MISSIONS.filter(m => m.tier === tr), done = list.filter(m => SV.mclaim[m.id]).length;
+      const w = Math.min(190, (W - 40 - 380 - 16) / 3), x = 380 + i * (w + 8), y = 84, on = this.tier === tr;
+      X.fillStyle = on ? 'rgba(255,255,255,.08)' : 'rgba(10,13,19,.7)'; cham(x, y, w, 38, 8); X.fill(); X.strokeStyle = on ? col : 'rgba(255,255,255,.12)'; X.lineWidth = 1; cham(x + .5, y + .5, w - 1, 37, 8); X.stroke();
+      text('★'.repeat(tr), x + 12, y + 13, 10, col, 'left', 900); text(jp, x + 12, y + 28, Math.min(13, (w - 20) / jp.length), on ? '#fff' : '#aab4c4', 'left', 900);
+      text(done + '/' + list.length, x + w - 10, y + 13, 11, on ? col : UI.sub, 'right', 700, EN);
+      BTNS.push({ id: 'tier:' + tr, x, y, w, h: 38 });
+    });
+    const list = MISSIONS.filter(m => m.tier === this.tier), col = MTIER[this.tier][2];
+    const x = 40, w = W - 80, y0 = 136, rh = Math.min(42, (H - y0 - 40) / list.length);
+    list.forEach((m, i) => {
+      const y = y0 + i * rh, done = SV.mdone[m.id], got = SV.mclaim[m.id];
+      X.fillStyle = got ? 'rgba(10,13,19,.6)' : done ? 'rgba(30,50,36,.85)' : 'rgba(10,13,19,.84)'; cham(x, y, w, rh - 5, 7); X.fill();
+      X.fillStyle = got ? '#3a4250' : done ? UI.green : col; X.fillRect(x, y + 6, 3, rh - 17);
+      // 状態の印
+      const cx = x + 22, cy = y + (rh - 5) / 2;
+      X.strokeStyle = got ? '#5c6676' : done ? UI.green : 'rgba(255,255,255,.3)'; X.lineWidth = 2; X.beginPath(); X.arc(cx, cy, 9, 0, 7); X.stroke();
+      if (done) { X.beginPath(); X.moveTo(cx - 4, cy); X.lineTo(cx - 1, cy + 4); X.lineTo(cx + 5, cy - 4); X.stroke(); }
+      text(m.title, x + 42, cy - 6, 13, got ? '#7d8796' : '#fff', 'left', 800);
+      const rw = m.reward, it = rw.item ? ITEM[rw.item] : null;
+      text('報酬：' + rewardText(rw), x + 42, cy + 10, 11, got ? '#5c6676' : it ? '#ffb020' : '#aab4c4', 'left', 700);
+      if (it && !got) { rarBadge(x + w - 260, cy, it.rar, .7); }
+      const bx = x + w - 112;
+      if (got) text('受け取りずみ', bx + 50, cy, 12, '#6b7383', 'center', 800);
+      else if (done) button('claim:' + m.id, bx, y + 4, 104, rh - 13, '受け取る', { style: 'primary', size: 13, c: 6, pulse: true });
+      else if (m.mode) button('go:' + m.id, bx, y + 4, 104, rh - 13, '挑戦する', { style: 'dark', size: 13, c: 6 });
+    });
+  },
+  drawStats() {
+    const S = SV.st, lw = Math.min(330, W * .34), x = 40, y = 136;
+    tpanel(x, y, lw, H - y - 30, { a: .85, acc: UI.cyan });
+    spaced('STATISTICS', x + 18, y + 20, 10, UI.cyan, 'left', 700, 3);
+    const tr = tierOf(SV.rate), rows = [['レート', SV.rate + '（' + tr.jp + '）'], ['最高レート', SV.rateMax], ['撃った弾', fmt(S.shots) + '発'], ['当てた的', fmt(SV.totalHits) + '個'], ['ヘッドショット等', fmt(S.heads) + '回'], ['命中率（通算）', S.shots ? Math.round(Math.min(1, SV.totalHits / S.shots) * 100) + '%' : '---'], ['遊んだ回数', S.rounds + '回'], ['遊んだ時間', Math.floor(S.playSec / 60) + '分'], ['最大コンボ', S.combo], ['いちばん遠い命中', S.longest + 'm'], ['サバイバル最長', (S.survive || 0) >= 60 ? timeStr(S.survive) : (S.survive || 0) + '秒'], ['ガチャ', S.pulls + '回'], ['コレクション', collectionCount() + ' / ' + ITEMS.length]];
+    const rh = Math.min(26, (H - y - 70) / rows.length);
+    rows.forEach((r, i) => { const yy = y + 44 + i * rh; X.fillStyle = 'rgba(255,255,255,.05)'; X.fillRect(x + 16, yy + rh / 2 - 1, lw - 32, 1); text(r[0], x + 18, yy, 12, UI.sub, 'left', 800); text(String(r[1]), x + lw - 18, yy, 13, '#fff', 'right', 800); });
+    // 統計の報酬
+    const ax = x + lw + 16, aw = W - ax - 40, ah = Math.min(42, (H - y - 30) / ACH.length);
+    ACH.forEach((a, i) => {
+      const yy = y + i * ah, c = SV.ach[a.k] || 0, v = a.get(), all = c >= a.tiers.length, goal = all ? a.tiers[a.tiers.length - 1][0] : a.tiers[c][0], ready = !all && v >= goal;
+      X.fillStyle = ready ? 'rgba(30,50,36,.85)' : 'rgba(10,13,19,.84)'; cham(ax, yy, aw, ah - 5, 7); X.fill();
+      X.fillStyle = all ? '#3a4250' : ready ? UI.green : UI.cyan; X.fillRect(ax, yy + 6, 3, ah - 17);
+      const rx2 = ax + aw - (ready ? 116 : 16);
+      text(a.name, ax + 14, yy + 12, 12, '#fff', 'left', 800);
+      text(all ? 'すべて達成' : '報酬：' + rewardText(a.tiers[c][1]), rx2, yy + 12, 11, all ? '#6b7383' : '#aab4c4', 'right', 700);
+      for (let k = 0; k < a.tiers.length; k++) { X.fillStyle = k < c ? UI.amber : 'rgba(255,255,255,.15)'; X.save(); X.translate(ax + 18 + k * 11, yy + 27); X.rotate(Math.PI / 4); X.fillRect(-3, -3, 6, 6); X.restore(); }
+      const px = ax + 18 + a.tiers.length * 11 + 6, pw = Math.max(40, rx2 - 110 - px), p = all ? 1 : clamp(v / goal, 0, 1);
+      X.fillStyle = 'rgba(255,255,255,.1)'; X.fillRect(px, yy + 25, pw, 4); X.fillStyle = ready || all ? UI.green : UI.cyan; X.fillRect(px, yy + 25, pw * p, 4);
+      text(fmt(Math.min(v, goal)) + ' / ' + fmt(goal) + a.unit, rx2, yy + 28, 11, '#cfd6e6', 'right', 700);
+      if (ready) button('ach:' + a.k, ax + aw - 104, yy + 4, 96, ah - 13, '受け取る', { style: 'primary', size: 13, c: 6, pulse: true });
+    });
+  },
+  claim(rw, label) {
+    giveReward(rw); save(); SE.reward(); SE.gold(); haptic(30);
+    burst(W / 2, H / 2, '#ffd447', 40, 420, 'star', { size: 6 });
+    toast((rw.item ? '限定アイテム「' + ITEM[rw.item].name + '」を手に入れた！ 武器庫で装備できます' : rewardText(rw) + ' を受け取った'), '#ffe14d');
+  },
+  button(id) {
+    if (id === 'back') go('home');
+    else if (id.startsWith('tab:')) this.tab = id.slice(4);
+    else if (id.startsWith('tier:')) this.tier = +id.slice(5);
+    else if (id.startsWith('claim:')) { const m = MISSIONS.find(m => m.id === id.slice(6)); if (m && SV.mdone[m.id] && !SV.mclaim[m.id]) { SV.mclaim[m.id] = 1; this.claim(m.reward); } }
+    else if (id.startsWith('go:')) { const m = MISSIONS.find(m => m.id === id.slice(3)); const md = m && MODES.find(x => x.k === m.mode); if (md) { requestLock(); go('play', md); } }
+    else if (id.startsWith('ach:')) { const a = ACH.find(a => a.k === id.slice(4)); const c = SV.ach[a.k] || 0; if (c < a.tiers.length && a.get() >= a.tiers[c][0]) { SV.ach[a.k] = c + 1; this.claim(a.tiers[c][1]); } }
+  },
+  key(k) { if (k === 'Escape') go('home'); if (k === 'Tab') this.tab = this.tab === 'mission' ? 'stats' : 'mission'; },
+};
 // ============================================================
 //  メインループ
 // ============================================================
@@ -3582,7 +3978,7 @@ function step(dt) {
   X.clearRect(0, 0, W, H);
   SCENE.draw();
   if (MODAL) { BTNS = BTNS.filter(b => MODAL.owns(b.id)); MODAL.draw(); }
-  if (TOAST) { TOAST.t += dt; const a = TOAST.t < 1.6 ? 1 : 1 - (TOAST.t - 1.6) / .4; if (a <= 0) TOAST = null; else { X.save(); X.globalAlpha = a; X.font = `800 16px ${FONT}`; const w = X.measureText(TOAST.s).width + 40; X.fillStyle = 'rgba(9,12,17,.94)'; cham(W / 2 - w / 2, H - 120, w, 40, 10); X.fill(); X.fillStyle = UI.amber; X.fillRect(W / 2 - w / 2, H - 120 + 10, 3, 20); text(TOAST.s, W / 2, H - 99, 16, TOAST.col, 'center', 800); X.restore(); } }
+  if (TOAST) { TOAST.t += dt; const a = TOAST.t < 1.6 ? 1 : 1 - (TOAST.t - 1.6) / .4; if (a <= 0) TOAST = null; else { X.save(); X.globalAlpha = a; X.font = `800 16px ${FONT}`; const w = X.measureText(TOAST.s).width + 40; X.fillStyle = 'rgba(9,12,17,.94)'; const ty = TOAST.y != null ? TOAST.y : H - 120; cham(W / 2 - w / 2, ty, w, 40, 10); X.fill(); X.fillStyle = UI.amber; X.fillRect(W / 2 - w / 2, ty + 10, 3, 20); text(TOAST.s, W / 2, ty + 21, 16, TOAST.col, 'center', 800); X.restore(); } }
   if (TR) { const a = TR.t < .16 ? TR.t / .16 : 1 - (TR.t - .16) / .24; X.fillStyle = `rgba(3,3,8,${clamp(a, 0, 1)})`; X.fillRect(0, 0, W, H); }
   if (PORTRAIT) {
     X.fillStyle = 'rgba(3,3,8,.94)'; X.fillRect(0, 0, W, H);
@@ -3610,13 +4006,13 @@ function boot() {
 // 自動テスト用の入口（遊ぶ人には関係ありません）
 window.__ns = {
   get G() { return G; }, get SV() { return SV; }, get SNAME() { return SNAME; }, get SCENE() { return SCENE; }, get BTNS() { return BTNS; }, get TR() { return TR; }, get W() { return W; },
-  MODES, ITEMS, go, tryShoot, startReload, save, VMP, V3, WORLD, gunName, openRename, canHit, boardCenter,
+  MODES, ITEMS, MISSIONS, ACH, BANNERS, tierOf, checkMissions, go, tryShoot, startReload, save, VMP, V3, WORLD, gunName, openRename, canHit, boardCenter,
   sim(dt, n) { for (let i = 0; i < n; i++) { tick(dt); updFx(dt); if (SNAME === 'play' && G) updShells(dt); } },
   frame() { step(1 / 60); },
   aimAt(t, ox = 0, oy = 0) {
     const c = boardCenter(t), p = G.cam.position, dx = c.x - p.x, dy = c.y - p.y, dz = c.z - p.z, hd = Math.hypot(dx, dz);
-    let pitch = Math.atan2(dy, hd); if (G.sn) { const d = Math.hypot(hd, dy), tf = d / BULLET_V; pitch += .5 * GRAV * tf * tf / d; }
-    G.yaw = Math.atan2(-dx, -dz) - G.kickY + ox; G.pitch = pitch - G.kickP + oy; updCamera(0);
+    let pitch = Math.atan2(dy, hd), wy = 0; if (G.sn) { const d = Math.hypot(hd, dy), tf = d / BULLET_V; pitch += .5 * GRAV * tf * tf / d; if (G.windOn) wy = G.wind * tf * WIND_K / d; }
+    G.yaw = Math.atan2(-dx, -dz) - G.kickY + ox + wy; G.pitch = pitch - G.kickP + oy; updCamera(0);
   },
 };
 try { boot(); } catch (e) { const m = document.getElementById('loadmsg'); if (m) m.textContent = 'うまく起動できませんでした：' + e.message; throw e; }
