@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0d12">
 <meta name="description" content="FPSの射撃練習のような3Dのエイム練習ゲーム。床や天井から出る的、崩れた街の戦場、スコープで遠くを狙うスナイパー、クレー射撃や早撃ちなどのミニゲーム。当てた数で報酬をもらい、豪華なガチャで銃のパーツを集めてカスタムする。">
-<title>ネオンショット ― エイム×ガチャ v3</title>
+<title>ネオンショット ― エイム×ガチャ</title>
 <meta name="claude:search" content="FPSの射撃練習を想定した3Dのエイム練習ゲーム「ネオンショット」第3版。床や天井から出る的、窓や土のうの陰から敵の的が出る戦場ステージ、スコープで遠くの鉄板を狙うスナイパーモード、クレー射撃・缶ジャグリング・早撃ち・風船割りのミニゲーム。風船、缶、ドローン、爆発するドラム缶、宝箱などの的。当てた数で報酬のチップやチケットがもらえ、豪華な演出のガチャで銃のパーツを集めてカスタムし、銃に「型番 ー 二つ名」の名前を付けられる。">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
@@ -38,18 +38,31 @@
   #rename .btns{display:flex;gap:8px;justify-content:flex-end}
   #rename button{font-size:14px;font-weight:900;padding:9px 16px;border:1px solid rgba(255,255,255,.2);background:#141a23;color:#fff;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
   #rename button.ok{background:linear-gradient(135deg,#ffb020,#ff7a00);color:#17120a;border:none}
-  #load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0d12;font-size:18px;font-weight:800;letter-spacing:.05em}
-  #load b{font-size:40px;font-style:italic;background:linear-gradient(#fff,#7ff7ff 50%,#ff7de9);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #load i{display:block;width:200px;height:6px;border-radius:3px;background:#222a3a;overflow:hidden}
-  #load i::after{content:"";display:block;height:100%;width:40%;background:#39d0ff;animation:ld 1s infinite ease-in-out}
-  @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
-  @media(prefers-reduced-motion:reduce){#load i::after{animation:none;width:100%}}
+  #load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 55%,#10182a 0%,#05060a 70%);overflow:hidden;font-size:15px;font-weight:800;letter-spacing:.05em}
+  #load::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px);pointer-events:none}
+  #load::after{content:"";position:absolute;left:0;right:0;height:120px;background:linear-gradient(transparent,rgba(58,215,255,.08),transparent);animation:scan 3s linear infinite;pointer-events:none}
+  #load .ret{position:relative;width:96px;height:96px}
+  #load .ret span{position:absolute;inset:0;border:2px solid rgba(58,215,255,.85);border-radius:50%;border-right-color:transparent;border-left-color:transparent;animation:spin 1.4s linear infinite}
+  #load .ret span+span{inset:16px;border-color:#ff5ad9;border-top-color:transparent;border-bottom-color:transparent;animation-duration:.9s;animation-direction:reverse}
+  #load .ret i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#ffb020;box-shadow:0 0 14px #ffb020}
+  #load b{font:italic 700 52px "Chakra Petch",sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 0 18px rgba(58,215,255,.8),-3px 0 rgba(255,40,90,.6),3px 0 rgba(40,220,255,.6);animation:glitch 2.6s infinite}
+  #load b em{font-style:italic;color:transparent;-webkit-text-stroke:1.6px #ff5ad9}
+  #load small{font:700 11px "Chakra Petch",sans-serif;letter-spacing:6px;color:#ffb020}
+  #load .bar{display:flex;gap:4px}
+  #load .bar i{width:14px;height:6px;background:#1c2536;transform:skewX(-20deg);animation:seg 1.2s infinite}
+  #load .bar i:nth-child(2){animation-delay:.1s}#load .bar i:nth-child(3){animation-delay:.2s}#load .bar i:nth-child(4){animation-delay:.3s}#load .bar i:nth-child(5){animation-delay:.4s}#load .bar i:nth-child(6){animation-delay:.5s}#load .bar i:nth-child(7){animation-delay:.6s}#load .bar i:nth-child(8){animation-delay:.7s}
+  #load #loadmsg{color:#cfd6e6;font-size:13px;max-width:80%;text-align:center}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes scan{from{top:-120px}to{top:100%}}
+  @keyframes seg{0%,100%{background:#1c2536}40%{background:#3ad7ff;box-shadow:0 0 8px #3ad7ff}}
+  @keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(-4px,1px) skewX(-6deg)}95%{transform:translate(5px,-1px)}97%{transform:translate(-2px,0) skewX(4deg)}}
+  @media(prefers-reduced-motion:reduce){#load *,#load::after{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="wrap"><canvas id="gl"></canvas><canvas id="c" tabindex="0" aria-label="ネオンショットのゲーム画面"></canvas>
 <div id="rename"><div class="box"><div class="tag">RENAME WEAPON</div><div class="ttl">銃の名前を変える</div><div class="hint">型番はそのままで、二つ名を好きな名前にできます（12文字まで）。空にすると元の名前にもどります。</div><div class="row"><span class="model" id="rnModel">VX-11</span><span style="color:#ffb020;font-weight:900">ー</span><input id="rnInput" maxlength="12" autocomplete="off" spellcheck="false"></div><div class="btns"><button id="rnReset">元にもどす</button><button id="rnCancel">やめる</button><button id="rnOk" class="ok">決定</button></div></div></div>
-<div id="load"><b>NEON SHOT</b><span id="loadmsg">3Dの射撃場を読み込み中…</span><i></i></div></div>
+<div id="load"><div class="ret"><span></span><span></span><i></i></div><b>NEON <em>SHOT</em></b><small>LOADING RANGE</small><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="loadmsg">3Dの射撃場を読み込み中…</span></div></div>
 <script>
 // 3Dのライブラリが読めなかったときの案内
 setTimeout(function(){ if(!window.__booted){ var m=document.getElementById('loadmsg'); if(m) m.textContent='読み込みに時間がかかっています。ネットにつながっているか確かめて、ページを開き直してください。'; } }, 12000);
@@ -87,11 +100,11 @@ function resize() {
   if (H * vw / vh < 800) H = Math.round(Math.min(640, W * vh / vw));
   SC = Math.min(vw / W, vh / H);
   MINF = SC < .9 ? 12 : 0; // スマホでは小さい字を少し大きく
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  DPR = Math.min(window.devicePixelRatio || 1, MOBILE ? 2 : 2.5);
   const cw = Math.round(W * SC), ch = Math.round(H * SC);
   C.width = Math.round(W * SC * DPR); C.height = Math.round(H * SC * DPR);
   for (const el of [C, GLC, WRAP]) { el.style.width = cw + 'px'; el.style.height = ch + 'px'; }
-  GLDPR = window.QDPR || ((window.PERF && PERF.low) ? 1 : Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 1.75));
+  GLDPR = window.QDPR || ((window.PERF && PERF.low) ? 1 : Math.min(window.devicePixelRatio || 1, MOBILE ? 1 : 1.75));
   if (window.R3) { R3.setPixelRatio(GLDPR); R3.setSize(cw, ch, false); }
   bgCache = null;
 }
@@ -117,6 +130,11 @@ function rr(x, y, w, h, r) { // 角丸
 function text(s, x, y, size, col, align = 'center', weight = 800, font = FONT, base = 'middle') {
   if (size < MINF) size = MINF;
   X.font = `${weight} ${size}px ${font}`; X.fillStyle = col; X.textAlign = align; X.textBaseline = base; X.fillText(s, x, y);
+}
+// はばに収まらないときは横に縮めて描く（スマホで字が大きくなってもはみ出さない）
+function textW(s, x, y, size, col, maxW, align = 'left', weight = 800, font = FONT) {
+  if (size < MINF) size = MINF;
+  X.font = `${weight} ${size}px ${font}`; X.fillStyle = col; X.textAlign = align; X.textBaseline = 'middle'; X.fillText(s, x, y, Math.max(4, maxW));
 }
 function textO(s, x, y, size, col, ocol, ow, align = 'center', weight = 900, font = FONT) {
   X.font = `${weight} ${size}px ${font}`; X.textAlign = align; X.textBaseline = 'middle';
@@ -651,6 +669,7 @@ function migrateSave() {
   // 第5版：ランクは20段に。今のレートから決め直す（さかのぼって報酬は出さない）
   if (!SV.v5) { SV.v5 = 1; SV.rateTier = tierOf(SV.rateMax).key; }
   if (SV.rateTier == null) SV.rateTier = tierOf(SV.rate).key;
+  if (!SV.v501) { SV.v501 = 1; SV.rateTier = tierOf(SV.rateMax).key; } // 5.0.1：ランクに星1〜5
   if (SV.xp == null) SV.xp = Math.round((SV.totalHits || 0) * 1.5 + (SV.st.rounds || 0) * 40); // これまで遊んだ分を経験値に
   if (SV.cls == null) SV.cls = classOf().i;
   if (SV.diff == null) SV.diff = 1;
@@ -684,13 +703,20 @@ const RANKS = [
   [2650, 'TITANIUM', '#c3ccd8'], [2840, 'CELESTITE', '#8fd3ff'], [3040, 'CELESTIAL', '#fff2c0'], [3250, 'MYTHIC', '#ff4df0'], [3480, 'APEX', '#ff3a3a'],
 ];
 const APEX_STEP = 250;
+// ランクの中を星1〜5に分ける（上のランクほど星1つぶんの幅が広い）。APEXは250ごとに星が増え、上限なし
+const IRON_LO = 960;
+function starStr(s) { const f = Math.min(5, s); return '★'.repeat(f) + '☆'.repeat(5 - f) + (s > 5 ? ' +' + (s - 5) : ''); }
 function tierOf(r) {
   let i = 0; for (let k = 0; k < RANKS.length; k++) if (r >= RANKS[k][0]) i = k;
-  const t = RANKS[i], top = RANKS[RANKS.length - 1][0], lv = i === RANKS.length - 1 ? Math.floor((r - top) / APEX_STEP) : 0;
-  const next = i < RANKS.length - 1 ? RANKS[i + 1][0] : top + (lv + 1) * APEX_STEP;
-  const prev = i < RANKS.length - 1 ? t[0] : top + lv * APEX_STEP;
-  const nm = t[1] + (lv ? ' ★' + lv : '');
-  return { i, key: i * 1000 + lv, jp: nm, en: nm, col: t[2], next, prev };
+  const t = RANKS[i], last = i === RANKS.length - 1;
+  let s, prev, next;
+  if (last) { s = Math.floor((r - t[0]) / APEX_STEP) + 1; prev = t[0] + (s - 1) * APEX_STEP; next = prev + APEX_STEP; }
+  else {
+    const lo = i === 0 ? IRON_LO : t[0], hi = RANKS[i + 1][0], st = (hi - lo) / 5;
+    s = clamp(Math.floor((r - lo) / st) + 1, 1, 5); prev = s === 1 ? (i === 0 ? 0 : lo) : Math.round(lo + (s - 1) * st); next = s === 5 ? hi : Math.round(lo + s * st);
+  }
+  const stars = starStr(s);
+  return { i, s, key: i * 1000 + s, name: t[1], stars, jp: t[1] + ' ' + stars, en: t[1] + ' ' + stars, col: t[2], next, prev };
 }
 function rateDelta(mode, score, rank) {
   const D = mode.D || DIFFS[1], perf = score / mode.rankA, exp = .55 + (SV.rate - 1000) / 1600 - D.rateAdj;
@@ -713,7 +739,7 @@ function tierIcon(x, y, r, tr) {
   X.strokeStyle = 'rgba(255,255,255,.55)'; X.lineWidth = 1; X.beginPath(); for (let k = 0; k < sides; k++) { const a = rot + k * Math.PI * 2 / sides; X.moveTo(Math.cos(a) * r * .58, Math.sin(a) * r * .58); X.lineTo(Math.cos(a) * r, Math.sin(a) * r); } X.stroke();
   // 段の中での位置（1〜4の点）と、上位は星
   if (i >= 15) { X.fillStyle = '#fff'; star(0, 0, r * .32, 5, .45); X.fill(); }
-  else { X.fillStyle = '#fff'; const n = i % 5 + 1; for (let k = 0; k < n; k++) { X.beginPath(); X.arc((k - (n - 1) / 2) * r * .22, 0, r * .07, 0, 7); X.fill(); } }
+  else { X.fillStyle = '#fff'; const n = Math.min(5, tr.s || 1); for (let k = 0; k < n; k++) { if (r >= 24) { star((k - (n - 1) / 2) * r * .22, 0, r * .1, 5, .45); X.fill(); } else { X.beginPath(); X.arc((k - (n - 1) / 2) * r * .22, 0, r * .07, 0, 7); X.fill(); } } }
   X.restore();
 }
 // ---- 階級（経験値と実績で上がる20段） ----
@@ -1354,7 +1380,7 @@ function buildIndoor() {
   S.environment = ENV; S.environmentIntensity = .35;
   S.add(new THREE.HemisphereLight('#c6d2e4', '#2a2622', .9));
   const sun = new THREE.DirectionalLight('#fff4e0', 2.2); sun.position.set(3, 9, 2); sun.target.position.set(0, 0, -16);
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 24, bottom: -6, near: 1, far: 40 }); sun.shadow.bias = -.0008;
+  sun.castShadow = true; sun.shadow.mapSize.set(MOBILE ? 512 : 1024, MOBILE ? 512 : 1024); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 24, bottom: -6, near: 1, far: 40 }); sun.shadow.bias = -.0008;
   S.add(sun, sun.target);
   for (const z of [-8, -17, -27]) { const p = new THREE.PointLight('#ffe2b8', 26, 16, 1.6); p.position.set(0, 3.8, z); S.add(p); }
   for (const x of [-4.5, 4.5]) { const sp = new THREE.SpotLight('#fff1d6', 60, 40, .5, .6, 1.2); sp.position.set(x, 4.6, -4); sp.target.position.set(x * .3, 0, -20); S.add(sp, sp.target); }
@@ -1403,7 +1429,7 @@ function buildOutdoor() {
   S.add(M(new THREE.SphereGeometry(1500, 24, 16), new THREE.MeshBasicMaterial({ map: TX.sky, side: THREE.BackSide, fog: false, depthWrite: false })));
   S.add(new THREE.HemisphereLight('#dbe9ff', '#7a6a50', 1.5));
   const sun = new THREE.DirectionalLight('#fff0d4', 2.6); sun.position.set(-30, 60, 20); sun.target.position.set(0, 0, -10);
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 10, far: 120 }); S.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(MOBILE ? 512 : 1024, MOBILE ? 512 : 1024); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 10, far: 120 }); S.add(sun, sun.target);
   // 地面（遠くは丘）
   const g = new THREE.PlaneGeometry(3000, 3000, 90, 90); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, R = srand(41);
@@ -1462,7 +1488,7 @@ const FR3 = {
   blaster: { L: .30, H: .09, Wd: .062, zc: -.03, r: .028, railY: .053, mag: [-.04, -.04], grip: [.065, -.04], fore: [-.15, -.045], rear: [.12, .005], port: [.032, .025, -.02], charm: [.032, -.045, .1] },
   stella: { L: .38, H: .075, Wd: .05, zc: -.05, r: .014, railY: .046, mag: [-.06, -.035], grip: [.075, -.035], fore: [-.2, -.04], rear: [.14, .005], port: [.027, .022, -.03], charm: [.027, -.04, .12] },
 };
-const SIGHT_H = { iron: .014, dot: .017, holo: .021, scope: .03, smart: .02, oracle: .03 };
+const SIGHT_H = { iron: .014, dot: .019, holo: .021, scope: .03, smart: .02, oracle: .03 };
 const ZOOM = { iron: 8, dot: 8.5, holo: 9, scope: 10, smart: 11, oracle: 14 }; // スナイパーモードの倍率
 const ADSZ = { iron: 1.25, dot: 1.35, holo: 1.4, scope: 2, smart: 1.6, oracle: 2.2 };
 const MATC = {};
@@ -1516,7 +1542,7 @@ P3.frame = (g, it, F, m) => {
   if (dc === 'spine') { g.add(M(box(.01, .012, F.L * .9, .003), m.dark, 0, F.H / 2 + .01, F.zc)); g.add(M(box(.012, .003, F.L * .8, .001), m.glow, 0, F.H / 2 + .017, F.zc)); }
   if (dc === 'twinglow') for (const sy of [.2, -.25]) for (const sx of [-1, 1]) g.add(M(box(.003, .004, F.L * .6, .001), m.glow, sx * (F.Wd / 2 + .0015), F.H * sy, F.zc - F.L * .05));
   if (dc === 'blade') for (const sx of [-1, 1]) { const b = M(box(.004, F.H * 1.05, F.L * .22, .002), m.accent, sx * (F.Wd / 2 + .004), 0, front + F.L * .14); b.rotation.x = .35; g.add(b); }
-  if (dc === 'halo') { const h = M(new THREE.TorusGeometry(F.H * .85, .004, 8, 28), m.glow, 0, 0, F.zc + F.L * .12); g.add(h); g.userData.pulse.push(h); }
+  if (dc === 'halo') { const h = M(new THREE.TorusGeometry(F.H * .85, .004, 8, 28), m.glow, 0, 0, F.zc + F.L * .12); g.add(h); g.userData.pulse.push(h); (g.userData.adsHide = g.userData.adsHide || []).push(h); }
   if (sh === 'blaster') {
     const orb = M(new THREE.SphereGeometry(.022, 20, 14), m.glow, F.Wd / 2 + .004, .006, F.zc - .02); g.add(orb); g.userData.pulse.push(orb);
     g.add(M(new THREE.TorusGeometry(.026, .004, 8, 20), m.metal, F.Wd / 2, .006, F.zc - .02, 0, Math.PI / 2));
@@ -1559,9 +1585,17 @@ P3.sight = (g, it, F, m) => {
   const za = F.zc - F.L * .38, zb = F.zc + F.L * .32, y = F.railY, zm = (za + zb) / 2;
   g.add(M(box(F.Wd * .55, .008, zb - za, .002), m.dark, 0, y + .004, zm));
   for (let z = za + .006; z < zb - .004; z += .01) g.add(M(box(F.Wd * .6, .003, .004, .001), m.metal, 0, y + .009, z));
-  const k = it.kind; g.userData.sightY = y + .008 + SIGHT_H[k]; g.userData.sightZ = zm;
+  const k = it.kind; g.userData.sightY = y + .008 + SIGHT_H[k]; g.userData.sightZ = zm; const n0 = g.children.length;
   if (k === 'iron') { g.add(M(box(.004, .02, .004, .001), m.dark, 0, y + .018, za + .004)); for (const sx of [-1, 1]) g.add(M(box(.004, .016, .006, .001), m.dark, sx * .005, y + .016, zb - .008)); }
-  if (k === 'dot') { g.add(M(box(.026, .026, .045, .006), m.dark, 0, y + .021, zm)); g.add(M(new THREE.CircleGeometry(.0028, 12), SPMAT.red, 0, y + .024, zm + .0231)); }
+  if (k === 'dot') {
+    // 筒の形のドットサイト（のぞくと中を通して先が見える）
+    g.add(M(box(.014, .01, .03, .003), m.dark, 0, y + .011, zm));
+    const tube = new THREE.CylinderGeometry(.016, .016, .034, 22, 1, true); tube.rotateX(Math.PI / 2);
+    g.add(M(tube, new THREE.MeshStandardMaterial({ color: '#1a1d24', roughness: .5, metalness: .6, side: THREE.DoubleSide }), 0, y + .027, zm));
+    g.add(M(new THREE.TorusGeometry(.016, .0025, 6, 22), m.dark, 0, y + .027, zm + .017), M(new THREE.TorusGeometry(.016, .0025, 6, 22), m.dark, 0, y + .027, zm - .017));
+    g.add(M(new THREE.CircleGeometry(.015, 20), SPMAT.glass, 0, y + .027, zm - .012));
+    g.add(M(new THREE.CircleGeometry(.0016, 10), SPMAT.red, 0, y + .027, zm - .0115));
+  }
   if (k === 'holo') {
     g.add(M(box(.034, .008, .06, .003), m.dark, 0, y + .012, zm));
     for (const sx of [-1, 1]) g.add(M(box(.004, .03, .05, .002), m.dark, sx * .016, y + .03, zm));
@@ -1585,6 +1619,7 @@ P3.sight = (g, it, F, m) => {
     const iris = M(new THREE.CircleGeometry(.011, 20), new THREE.MeshBasicMaterial({ color: '#c05bff' }), 0, y + .036, zm + .033); g.add(iris); g.userData.iris = iris;
     g.add(M(new THREE.CircleGeometry(.004, 12), new THREE.MeshBasicMaterial({ color: '#0a0418' }), 0, y + .036, zm + .0335));
   }
+  g.userData.optic = g.children.slice(n0); // のぞいたとき視界をふさぐ部品
 };
 P3.mag = (g, it, F, m) => {
   const mg = new THREE.Group(); mg.position.set(0, F.mag[1], F.mag[0]); mg.rotation.x = .16; g.add(mg); g.userData.mag = mg; g.userData.magHome = mg.position.clone();
@@ -1918,17 +1953,20 @@ function postInit() {
 }
 // 画質：自動・低・中・高・最高
 function qualityNow() { const q = SV && SV.cfg ? SV.cfg.quality : 'auto'; if (q !== 'auto') return q; return PERF && PERF.low ? 'low' : MOBILE ? 'mid' : 'high'; }
+// スマホ・タブレットは「中」でも光のにじみを切り、解像度を1倍までにして軽くする。重いときは解像度を自動で下げる（PERF.scale）
 function applyQuality() {
-  const q = qualityNow(), dpr = window.devicePixelRatio || 1;
-  GLDPR = q === 'low' ? 1 : q === 'mid' ? Math.min(dpr, 1.3) : q === 'high' ? Math.min(dpr, MOBILE ? 1.5 : 1.75) : Math.min(dpr, 2.25);
-  window.QDPR = GLDPR; R3.setPixelRatio(GLDPR); R3.shadowMap.autoUpdate = q !== 'low';
-  POST.on = q !== 'low' && SV.cfg.bloom !== false; if (POST.on) postInit(); if (!POST.composer) POST.on = false;
+  const q = qualityNow(), dpr = window.devicePixelRatio || 1, sc = SV.cfg.quality === 'auto' && PERF ? PERF.scale : 1;
+  const base = q === 'low' ? Math.min(dpr, MOBILE ? .85 : 1) : q === 'mid' ? Math.min(dpr, MOBILE ? 1 : 1.3) : q === 'high' ? Math.min(dpr, MOBILE ? 1.5 : 1.75) : Math.min(dpr, 2.25);
+  GLDPR = Math.max(.5, base * sc);
+  window.QDPR = GLDPR; R3.setPixelRatio(GLDPR); R3.shadowMap.autoUpdate = q !== 'low' && !(MOBILE && q === 'mid');
+  R3.shadowMap.type = MOBILE || q === 'low' || q === 'mid' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; R3.shadowMap.needsUpdate = true;
+  POST.on = q !== 'low' && !(MOBILE && q === 'mid') && SV.cfg.bloom !== false; if (POST.on) postInit(); if (!POST.composer) POST.on = false;
   POST.w = 0; resize();
 }
 window.applyQuality = applyQuality;
 function postRender(scene, cam, vmScene, vmCam, dt) {
   const c = POST.composer, cw = GLC.width / GLDPR, ch = GLC.height / GLDPR;
-  if (POST.w !== cw || POST.h !== ch) { POST.w = cw; POST.h = ch; c.setPixelRatio(GLDPR); c.setSize(cw, ch); const q = qualityNow(); POST.bloom.resolution.set(cw * (q === 'ultra' ? .75 : .5), ch * (q === 'ultra' ? .75 : .5)); }
+  if (POST.w !== cw || POST.h !== ch) { POST.w = cw; POST.h = ch; c.setPixelRatio(GLDPR); c.setSize(cw, ch); const q = qualityNow(); POST.bloom.resolution.set(cw * (q === 'ultra' ? .75 : q === 'high' && !MOBILE ? .5 : .35), ch * (q === 'ultra' ? .75 : q === 'high' && !MOBILE ? .5 : .35)); }
   POST.rp.scene = scene; POST.rp.camera = cam;
   POST.vp.enabled = !!vmScene; if (vmScene) { POST.vp.scene = vmScene; POST.vp.camera = vmCam; }
   const g = POST.grade.uniforms; g.uTime.value = T % 100; g.uHit.value = SNAME === 'play' && G ? clamp(G.red || 0, 0, 1) : 0;
@@ -2014,7 +2052,7 @@ function buildBattle() {
   S.add(M(new THREE.SphereGeometry(900, 24, 16), skyM));
   const hemi = new THREE.HemisphereLight('#e8d8c0', '#5a4a38', 1.3); S.add(hemi);
   const sun = new THREE.DirectionalLight('#ffd6a0', 2.4); sun.position.set(40, 30, 10); sun.target.position.set(0, 0, -30);
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 5, far: 140 }); sun.shadow.bias = -.0006;
+  sun.castShadow = true; sun.shadow.mapSize.set(MOBILE ? 512 : 1024, MOBILE ? 512 : 1024); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 5, far: 140 }); sun.shadow.bias = -.0006;
   S.add(sun, sun.target);
   const ground = M(new THREE.PlaneGeometry(900, 900), std({ map: TX.mud, roughness: 1 }), 0, 0, -200, -Math.PI / 2); ground.receiveShadow = true; S.add(ground);
   const road = M(new THREE.PlaneGeometry(9, 160), std({ color: '#3f3c38', roughness: .95 }), 3, .01, -70, -Math.PI / 2); road.receiveShadow = true; S.add(road);
@@ -2203,6 +2241,18 @@ const UI = { amber: '#ffb020', amber2: '#ff7a00', cyan: '#3ad7ff', red: '#ff4d5e
 function cham(x, y, w, h, c = 10, c2) { // 左上と右下を斜めに切った四角
   c2 = c2 == null ? c : c2; X.beginPath(); X.moveTo(x + c, y); X.lineTo(x + w, y); X.lineTo(x + w, y + h - c2); X.lineTo(x + w - c2, y + h); X.lineTo(x, y + h); X.lineTo(x, y + c); X.closePath();
 }
+// 部品の形（第5.1版）：cham=斜め切り、slant=平行四辺形、pill=カプセル、hex=両はしがとがった形、round=角丸、notch=右上に切りこみ
+function shapePath(sh, x, y, w, h, c = 10) {
+  if (!sh || sh === 'cham') return cham(x, y, w, h, c);
+  X.beginPath();
+  if (sh === 'slant') { const s = Math.min(h * .32, 20); X.moveTo(x + s, y); X.lineTo(x + w, y); X.lineTo(x + w - s, y + h); X.lineTo(x, y + h); }
+  else if (sh === 'pill') { const r = h / 2; X.moveTo(x + r, y); X.lineTo(x + w - r, y); X.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2); X.lineTo(x + r, y + h); X.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); }
+  else if (sh === 'hex') { const s = Math.min(h * .36, 22); X.moveTo(x + s, y); X.lineTo(x + w - s, y); X.lineTo(x + w, y + h / 2); X.lineTo(x + w - s, y + h); X.lineTo(x + s, y + h); X.lineTo(x, y + h / 2); }
+  else if (sh === 'round') { const r = Math.min(c, h / 2, w / 2); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); }
+  else if (sh === 'notch') { const n = Math.min(w * .3, 46), d = Math.min(6, h * .2); X.moveTo(x, y); X.lineTo(x + w - n - d, y); X.lineTo(x + w - n, y + d); X.lineTo(x + w, y + d); X.lineTo(x + w, y + h); X.lineTo(x, y + h); }
+  else return cham(x, y, w, h, c);
+  X.closePath();
+}
 function ticks(x, y, w, h, col, l = 9, lw = 2) { // 角の目印
   X.strokeStyle = col; X.lineWidth = lw; X.beginPath();
   X.moveTo(x + w - l, y); X.lineTo(x + w, y); X.lineTo(x + w, y + l);
@@ -2210,6 +2260,22 @@ function ticks(x, y, w, h, col, l = 9, lw = 2) { // 角の目印
 }
 function tpanel(x, y, w, h, o = {}) {
   const c = o.c != null ? o.c : 12;
+  if (o.shape === 'glass') { // 角丸のガラス板
+    const r = o.r || 14; X.save(); shapePath('round', x, y, w, h, r);
+    const g = X.createLinearGradient(x, y, x, y + h); g.addColorStop(0, `rgba(30,40,58,${o.a != null ? o.a : .78})`); g.addColorStop(1, `rgba(8,11,18,${o.a != null ? o.a : .86})`); X.fillStyle = g; X.fill();
+    X.strokeStyle = o.edge || 'rgba(160,200,255,.22)'; X.lineWidth = 1; X.stroke();
+    X.clip(); X.fillStyle = 'rgba(255,255,255,.05)'; X.fillRect(x, y, w, Math.min(26, h * .3)); if (o.acc !== false) { X.fillStyle = o.acc || UI.cyan; X.fillRect(x + r, y, Math.min(60, w * .25), 2); } X.restore(); return;
+  }
+  if (o.shape === 'bracket') { // 角の枠だけの、透けた板
+    X.fillStyle = o.fill || `rgba(6,9,14,${o.a != null ? o.a * .7 : .55})`; X.fillRect(x, y, w, h);
+    const L = Math.min(18, w * .2, h * .3), col = o.acc || UI.cyan; X.strokeStyle = col; X.lineWidth = 2; X.beginPath();
+    for (const [px, py, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x + w, y + h, -1, -1], [x, y + h, 1, -1]]) { X.moveTo(px, py + sy * L); X.lineTo(px, py); X.lineTo(px + sx * L, py); }
+    X.stroke(); X.strokeStyle = 'rgba(255,255,255,.08)'; X.lineWidth = 1; X.strokeRect(x + .5, y + .5, w - 1, h - 1); return;
+  }
+  if (o.shape === 'slant') { // 平行四辺形の帯
+    shapePath('slant', x, y, w, h); X.fillStyle = o.fill || `rgba(9,12,17,${o.a != null ? o.a : .84})`; X.fill(); X.strokeStyle = o.edge || UI.line; X.lineWidth = 1; X.stroke();
+    if (o.acc !== false) { X.fillStyle = o.acc || UI.amber; const s = Math.min(h * .32, 20); X.beginPath(); X.moveTo(x + s, y); X.lineTo(x + s + 5, y); X.lineTo(x + 5, y + h); X.lineTo(x, y + h); X.fill(); } return;
+  }
   X.fillStyle = o.fill || `rgba(9,12,17,${o.a != null ? o.a : .84})`; cham(x, y, w, h, c); X.fill();
   X.strokeStyle = o.edge || UI.line; X.lineWidth = 1; cham(x + .5, y + .5, w - 1, h - 1, c); X.stroke();
   if (o.acc !== false) { X.fillStyle = o.acc || UI.amber; X.beginPath(); X.moveTo(x + c, y); X.lineTo(x + c + Math.min(70, w * .3), y); X.lineTo(x + c + Math.min(70, w * .3) - 3, y + 3); X.lineTo(x + c - 3, y + 3); X.closePath(); X.fill(); }
@@ -2231,21 +2297,34 @@ function button(id, x, y, w, h, label, o = {}) {
   const prs = PTR.down && PTR.btn === id && inR({ x, y, w, h }, PTR.x, PTR.y);
   const c = o.c != null ? o.c : Math.min(14, h * .28);
   X.save(); X.translate(x, y + (prs ? 1.5 : 0));
-  if (o.pulse && !dis) { const p = (T * 1.2) % 1; X.globalAlpha = (1 - p) * .7; X.strokeStyle = st[0]; X.lineWidth = 2; cham(-p * 8, -p * 8, w + p * 16, h + p * 16, c + p * 4); X.stroke(); X.globalAlpha = 1; }
+  const sh = o.shape || 'cham', P = (a, b, ww, hh, cc) => shapePath(sh, a, b, ww, hh, cc);
+  if (o.pulse && !dis) { const p = (T * 1.2) % 1; X.globalAlpha = (1 - p) * .7; X.strokeStyle = st[0]; X.lineWidth = 2; P(-p * 8, -p * 8, w + p * 16, h + p * 16, c + p * 4); X.stroke(); X.globalAlpha = 1; }
   if (fill) { const g = X.createLinearGradient(0, 0, w, h); g.addColorStop(0, st[0]); g.addColorStop(1, st[1]); X.fillStyle = g; }
   else X.fillStyle = dis ? 'rgba(18,20,26,.7)' : hov ? 'rgba(28,36,48,.92)' : 'rgba(10,13,19,.86)';
-  cham(0, 0, w, h, c); X.fill();
-  if (fill && hov) { X.fillStyle = 'rgba(255,255,255,.18)'; cham(0, 0, w, h, c); X.fill(); }
-  if (!fill) { X.strokeStyle = dis ? 'rgba(255,255,255,.08)' : hov ? st[0] : 'rgba(255,255,255,.17)'; X.lineWidth = 1; cham(.5, .5, w - 1, h - 1, c); X.stroke(); if (!dis) { X.fillStyle = st[0]; X.fillRect(0, c + 2, 3, h - c - 6); } }
-  else { X.fillStyle = 'rgba(0,0,0,.16)'; X.fillRect(w - c - 30, h - 3, 26, 3); }
-  if (o.sweep && !dis) { X.save(); cham(0, 0, w, h, c); X.clip(); const sx = ((T * .6) % 1.6) * (w + 120) - 120; const g3 = X.createLinearGradient(sx, 0, sx + 80, 0); g3.addColorStop(0, 'rgba(255,255,255,0)'); g3.addColorStop(.5, 'rgba(255,255,255,.4)'); g3.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g3; X.fillRect(0, 0, w, h); X.restore(); }
+  P(0, 0, w, h, c); X.fill();
+  if (fill && hov) { X.fillStyle = 'rgba(255,255,255,.18)'; P(0, 0, w, h, c); X.fill(); }
+  if (fill && sh === 'slant') { X.save(); P(0, 0, w, h, c); X.clip(); X.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 0; k < 6; k++) { const sx = w - 26 - k * 12; X.beginPath(); X.moveTo(sx, 0); X.lineTo(sx + 6, 0); X.lineTo(sx + 6 - h * .5, h); X.lineTo(sx - h * .5, h); X.fill(); } X.restore(); }
+  if (!fill) {
+    X.strokeStyle = dis ? 'rgba(255,255,255,.08)' : hov ? st[0] : 'rgba(255,255,255,.17)'; X.lineWidth = 1; P(.5, .5, w - 1, h - 1, c); X.stroke();
+    if (!dis) {
+      X.fillStyle = st[0];
+      if (sh === 'cham' || sh === 'notch') X.fillRect(0, (sh === 'cham' ? c : 0) + 2, 3, h - (sh === 'cham' ? c : 0) - 6);
+      else if (sh === 'slant') { const s2 = Math.min(h * .32, 20); X.beginPath(); X.moveTo(s2, 0); X.lineTo(s2 + 4, 0); X.lineTo(4, h); X.lineTo(0, h); X.fill(); }
+      else if (sh === 'pill') { X.beginPath(); X.arc(h * .32, h / 2, 2.6, 0, 7); X.fill(); }
+      else if (sh === 'hex') { X.globalAlpha = .9; X.fillRect(w * .5 - 12, h - 2, 24, 2); X.globalAlpha = 1; }
+      else if (sh === 'round') { X.fillRect(10, h - 2, Math.min(40, w * .3), 2); }
+    }
+  }
+  else if (sh === 'cham') { X.fillStyle = 'rgba(0,0,0,.16)'; X.fillRect(w - c - 30, h - 3, 26, 3); }
+  if (o.sweep && !dis) { X.save(); P(0, 0, w, h, c); X.clip(); const sx = ((T * .6) % 1.6) * (w + 120) - 120; const g3 = X.createLinearGradient(sx, 0, sx + 80, 0); g3.addColorStop(0, 'rgba(255,255,255,0)'); g3.addColorStop(.5, 'rgba(255,255,255,.4)'); g3.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g3; X.fillRect(0, 0, w, h); X.restore(); }
   const fs = o.size || Math.min(24, h * .4), tc = dis ? '#6b7280' : fill ? '#17120a' : '#fff', al = o.align || 'center';
-  const lx = al === 'left' ? (o.icon ? 50 : 18) : (o.icon && o.iconX == null ? w / 2 + 12 : w / 2);
+  const lx = al === 'left' ? (o.icon ? 50 : sh === 'slant' ? Math.min(h * .32, 20) + 12 : sh === 'hex' ? Math.min(h * .36, 22) + 6 : 18) : (o.icon && o.iconX == null ? w / 2 + 12 : w / 2);
   let ly = h / 2; if (o.tag) ly += fs * .32; if (o.sub) ly -= fs * .42;
   if (o.icon) o.icon(o.iconX != null ? o.iconX : 26, h / 2, dis);
   if (o.tag) spaced(o.tag, lx, ly - fs * .78, Math.max(9, fs * .42), dis ? '#555c68' : fill ? 'rgba(23,18,10,.75)' : st[0], al, 700, 2);
-  text(label, lx, ly, fs, tc, al, 900, /^[\x20-\x7e]+$/.test(label) ? EN : FONT);
-  if (o.sub) text(o.sub, lx, ly + fs * .86, Math.max(10, fs * .46), dis ? '#5b616c' : fill ? 'rgba(23,18,10,.8)' : UI.sub, al, 700);
+  const room = al === 'left' ? w - lx - (o.arrow ? 34 : 12) : w - 16;
+  textW(label, lx, ly, fs, tc, room, al, 900, /^[\x20-\x7e]+$/.test(label) ? EN : FONT);
+  if (o.sub) textW(o.sub, lx, ly + fs * .86, Math.max(10, fs * .46), dis ? '#5b616c' : fill ? 'rgba(23,18,10,.8)' : UI.sub, room, al, 700);
   if (o.arrow && !dis) { X.strokeStyle = fill ? 'rgba(23,18,10,.7)' : st[0]; X.lineWidth = 2; const ax = w - 20 + (hov ? 3 : 0); X.beginPath(); X.moveTo(ax - 4, h / 2 - 6); X.lineTo(ax + 2, h / 2); X.lineTo(ax - 4, h / 2 + 6); X.stroke(); }
   if (o.badge) { X.font = `900 11px ${FONT}`; const bw2 = X.measureText(o.badge).width + 16; X.fillStyle = UI.red; cham(w - bw2 + 6, -9, bw2, 18, 5); X.fill(); text(o.badge, w - bw2 / 2 + 6, 0, 11, '#fff', 'center', 900); }
   X.restore();
@@ -2254,11 +2333,12 @@ function button(id, x, y, w, h, label, o = {}) {
 function iconBtn(id, x, y, r, draw) {
   const prs = PTR.down && PTR.btn === id, hov = inR({ x: x - r, y: y - r, w: r * 2, h: r * 2 }, PTR.x, PTR.y) && PTR.type === 'mouse';
   X.save(); X.translate(x, y + (prs ? 1 : 0));
-  X.fillStyle = hov ? 'rgba(28,36,48,.92)' : 'rgba(10,13,19,.86)'; cham(-r, -r, r * 2, r * 2, r * .4); X.fill();
-  X.strokeStyle = hov ? UI.amber : 'rgba(255,255,255,.2)'; X.lineWidth = 1; cham(-r + .5, -r + .5, r * 2 - 1, r * 2 - 1, r * .4); X.stroke();
+  X.fillStyle = hov ? 'rgba(28,36,48,.92)' : 'rgba(10,13,19,.86)'; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill();
+  X.strokeStyle = hov ? UI.amber : 'rgba(255,255,255,.22)'; X.lineWidth = 1; X.stroke();
+  X.strokeStyle = hov ? UI.amber : UI.cyan; X.lineWidth = 2; X.beginPath(); X.arc(0, 0, r + 3, -Math.PI * .75 + T * .5, -Math.PI * .25 + T * .5); X.stroke();
   draw(); X.restore(); BTNS.push({ id, x: x - r, y: y - r, w: r * 2, h: r * 2 });
 }
-function backBtn(id = 'back') { button(id, 18, 16, 112, 40, '◀ もどる', { style: 'dark', size: 15, c: 10 }); }
+function backBtn(id = 'back') { button(id, 18, 16, 112, 40, '◀ もどる', { style: 'dark', size: 15, c: 10, shape: 'pill' }); }
 
 // 通貨の表示
 function chipIcon(x, y, r) {
@@ -3090,7 +3170,7 @@ function finishGame() {
   const rateBefore = SV.rate, tierBefore = tierOf(rateBefore);
   const rd = rateDelta(M_, G.score, rank); SV.rate = Math.max(0, SV.rate + rd); SV.rateMax = Math.max(SV.rateMax, SV.rate);
   const tierAfter = tierOf(SV.rate); let tierUp = null;
-  if (tierAfter.key > SV.rateTier) { SV.rateTier = tierAfter.key; tierUp = tierAfter; SV.wt += 1; }
+  if (tierAfter.key > SV.rateTier) { const newRank = tierAfter.i > Math.floor(SV.rateTier / 1000); SV.rateTier = tierAfter.key; tierUp = Object.assign({ newRank, chips: newRank ? 0 : 40 + tierAfter.i * 20 }, tierAfter); if (newRank) SV.wt += 1; else SV.chips += tierUp.chips; }
   // ミッション
   const mres = { mode: M_, d: M_.d, combo: G.maxCombo, golds: G.gold || 0, rank, score: G.score, hits: G.hits, acc, bombs: G.bombs, heads: G.crits, longest: G.longest || 0, broke: G.sk ? G.sk.broke : 0, jbest: G.jg ? G.jg.best : 0, qavg, qfouls, wrong: G.bl ? G.bl.wrong : 0, survSec: G.surv ? G.playT : 0 };
   // 経験値と階級
@@ -3136,7 +3216,11 @@ function updCamera(dt) {
   if (G.bolt > 0 && sn) { const k = 1 - G.bolt * st.rate; rz -= Math.sin(clamp(k, 0, 1) * Math.PI) * .18; }
   if (G.phase === 'count') { const k = clamp(G.phaseT / 1.2, 0, 1); pos.y -= (1 - easeOut(k)) * .25; }
   g.position.copy(pos); g.rotation.set(rx, ry, rz);
-  g.visible = !(sn && G.ads > .85);
+  // 2倍・4倍スコープなどは、のぞききったら3Dの銃をかくして、スコープの中の景色を画面いっぱいに見せる
+  const ov = opticOv();
+  g.visible = !((sn && G.ads > .85) || (ov && G.ads > .8));
+  if (u.optic) { const hideO = !!ov && G.ads > .45; for (const o of u.optic) o.visible = !hideO; }
+  if (u.adsHide) for (const o of u.adsHide) o.visible = G.ads < .35;
   u.sway = G.swayX * 30;
   animGun(g, T);
   // マズルフラッシュ
@@ -3201,6 +3285,36 @@ function drawCross(x, y) {
   set(4, 'rgba(0,0,0,.5)'); set(1.8, C.xhair === 'sight' ? 'rgba(255,255,255,.95)' : C.xhairCol);
   X.fillStyle = C.xhair === 'sight' ? (kind === 'dot' || kind === 'holo' ? '#ff2a5a' : '#fff') : C.xhairCol; X.beginPath(); X.arc(0, 0, 1.8, 0, 7); X.fill();
   if (G.hitMark > 0) { const k = G.hitMark / .18, c = G.hitCrit ? '#ff4060' : '#fff'; X.strokeStyle = c; X.lineWidth = 2.5; X.globalAlpha = k; const a = 8 + (1 - k) * 6, b = a + 8; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(sx * a, sy * a); X.lineTo(sx * b, sy * b); X.stroke(); } X.globalAlpha = 1; }
+  X.restore();
+}
+// スナイパー以外でのぞく光学サイト（2倍・4倍スコープ、オラクル系、スマートサイト）
+const OPTIC_OV = { scope: 'round', oracle: 'oracle', smart: 'smart' };
+function opticOv() { if (!G || G.sn) return null; const it = ITEM[SV.equip.sight]; return it ? OPTIC_OV[it.kind] || null : null; }
+function drawOptic(ov) {
+  const a = clamp((G.ads - .6) / .3, 0, 1); if (a <= 0) return;
+  const cx = W / 2, cy = H / 2, ret = ITEM[SV.equip.ret] || ITEM.r_cross;
+  X.save(); X.globalAlpha = a;
+  if (ov === 'smart') {
+    // デジタルの照準器：四角い枠と角の印。外はうすく暗くするだけ
+    const w = Math.min(W * .62, H * 1.05), h = Math.min(H * .66, w * .62), x = cx - w / 2, y = cy - h / 2;
+    X.fillStyle = 'rgba(0,8,12,.55)'; X.beginPath(); X.rect(0, 0, W, H); X.rect(x + w, y, -w, h); X.fill();
+    X.fillStyle = 'rgba(40,255,190,.05)'; X.fillRect(x, y, w, h);
+    X.strokeStyle = 'rgba(62,240,255,.85)'; X.lineWidth = 2.5; const c = 26;
+    for (const [px, py, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x + w, y + h, -1, -1], [x, y + h, 1, -1]]) { X.beginPath(); X.moveTo(px, py + sy * c); X.lineTo(px, py); X.lineTo(px + sx * c, py); X.stroke(); }
+    X.strokeStyle = 'rgba(62,240,255,.25)'; X.lineWidth = 1; X.strokeRect(x + .5, y + .5, w - 1, h - 1);
+    spaced('SMART OPTIC', x + 12, y + 16, 9, 'rgba(62,240,255,.9)', 'left', 700, 2);
+    text('×' + G.zoom.toFixed(1), x + w - 12, y + 16, 12, '#58ff9a', 'right', 800, EN);
+    X.fillStyle = '#58ff9a'; X.fillRect(x + 12, y + h - 16, Math.max(4, (w * .22) * (G.ammo / G.st.mag)), 4);
+    drawReticle(cx, cy, 22 * (SV.cfg.xhairSize || 1), ret, false);
+  } else {
+    const r = Math.min(H * .43, W * .34);
+    X.fillStyle = '#000'; X.beginPath(); X.rect(0, 0, W, H); X.moveTo(cx + r, cy); X.arc(cx, cy, r, 0, Math.PI * 2, true); X.fill();
+    const v = X.createRadialGradient(cx, cy, r * .78, cx, cy, r); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, ov === 'oracle' ? 'rgba(60,10,90,.75)' : 'rgba(0,0,0,.8)'); X.fillStyle = v; X.beginPath(); X.arc(cx, cy, r, 0, 7); X.fill();
+    X.strokeStyle = ov === 'oracle' ? 'rgba(200,120,255,.8)' : 'rgba(40,44,52,1)'; X.lineWidth = ov === 'oracle' ? 3 : 6; X.beginPath(); X.arc(cx, cy, r + 2, 0, 7); X.stroke();
+    if (ov === 'oracle') { X.save(); X.translate(cx, cy); X.rotate(T * .4); X.strokeStyle = 'rgba(200,120,255,.35)'; X.lineWidth = 1.5; X.setLineDash([6, 10]); X.beginPath(); X.arc(0, 0, r * .9, 0, 7); X.stroke(); X.restore(); }
+    drawReticle(cx, cy, r, ret, true);
+    text(G.zoom.toFixed(1) + '倍', cx - r * .62, cy + r * .72, 13, '#fff', 'center', 800);
+  }
   X.restore();
 }
 function drawScope() {
@@ -3375,7 +3489,8 @@ function drawPlay() {
   drawParts();
   if (G.phase === 'play') {
     const sn = G.sn;
-    if (!sn && G.ads > .5) { drawReticle(W / 2, H / 2, 22 * (SV.cfg.xhairSize || 1), ITEM[SV.equip.ret] || ITEM.r_cross, false); if (G.hitMark > 0) drawCross(-999, -999); }
+    if (!sn && opticOv() && G.ads > .5) { drawOptic(opticOv()); if (G.hitMark > 0) drawCross(-999, -999); }
+    else if (!sn && G.ads > .5) { drawReticle(W / 2, H / 2, 22 * (SV.cfg.xhairSize || 1), ITEM[SV.equip.ret] || ITEM.r_cross, false); if (G.hitMark > 0) drawCross(-999, -999); }
     else if (!(sn && G.ads > .6)) { if (G.tapAim && T - G.tapAimT < .4) drawCross(G.tapAim[0], G.tapAim[1]); else if (aimMode() !== 'tap') drawCross(W / 2, H / 2); }
   }
   drawPlayHUD();
@@ -3478,7 +3593,7 @@ function drawPauseMenu() {
 // ============================================================
 //  ホーム
 // ============================================================
-const VERSION = '5.0.0';
+const VERSION = '5.1.0';
 function logo(x, y, s = 1) {
   X.save(); X.translate(x, y); X.scale(s, s);
   spaced('TACTICAL AIM TRAINER  ×  GACHA', 2, -46, 10, UI.amber, 'left', 700, 3);
@@ -3491,6 +3606,35 @@ function logo(x, y, s = 1) {
   text('ネオンショット', 20, 36, 14, '#dfe6f0', 'left', 900);
   text('v' + VERSION, 270, 36, 11, UI.sub, 'right', 700, EN);
   X.restore();
+}
+// ホームの銃の台：回る光の輪、立ちのぼる光の柱、床の六角の点
+function holoStage(x, y, w) {
+  X.save(); X.globalCompositeOperation = 'lighter';
+  const g = X.createRadialGradient(x, y, 0, x, y, w); g.addColorStop(0, 'rgba(58,215,255,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = g; X.beginPath(); X.ellipse(x, y, w, w * .2, 0, 0, 7); X.fill();
+  X.fillStyle = 'rgba(58,215,255,.5)';
+  for (let i = -7; i <= 7; i++) for (let j = -2; j <= 2; j++) { const px = i * w * .12 + (j % 2 ? w * .06 : 0), py = j * w * .045; if ((px * px) / (w * w * .8) + (py * py) / (w * w * .03) > 1) continue; X.globalAlpha = .25 + .25 * Math.sin(T * 2 + i + j); X.fillRect(x + px - 1, y + py - 1, 2, 2); }
+  X.globalAlpha = 1;
+  for (let k = 0; k < 3; k++) { X.save(); X.translate(x, y); X.scale(1, .2); X.rotate(T * (k % 2 ? -.4 : .3) + k); X.strokeStyle = k === 1 ? 'rgba(255,90,217,.7)' : 'rgba(58,215,255,.7)'; X.lineWidth = k === 1 ? 6 : 4; X.setLineDash(k === 0 ? [40, 18] : k === 1 ? [6, 14] : [120, 40]); X.beginPath(); X.arc(0, 0, w * (.55 + k * .2), 0, 7); X.stroke(); X.restore(); }
+  for (let k = 0; k < 10; k++) { const a = T * .3 + k * .628, px = x + Math.cos(a) * w * .9, py = y + Math.sin(a) * w * .18; if (Math.sin(a) < -.2) continue; const hgt = 60 + 40 * Math.sin(T * 1.3 + k); const gg = X.createLinearGradient(0, py, 0, py - hgt); gg.addColorStop(0, 'rgba(58,215,255,.35)'); gg.addColorStop(1, 'rgba(58,215,255,0)'); X.fillStyle = gg; X.fillRect(px - 1, py - hgt, 2, hgt); }
+  X.restore();
+}
+// 銃の上を通る走査線
+function holoScan(x, y, w, h) {
+  const p = (T * .35) % 1.4; if (p > 1) return; const yy = y + p * h;
+  X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createLinearGradient(0, yy - 14, 0, yy + 2); g.addColorStop(0, 'rgba(58,215,255,0)'); g.addColorStop(1, 'rgba(58,215,255,.22)'); X.fillStyle = g; X.fillRect(x, yy - 14, w, 16); X.fillStyle = 'rgba(160,240,255,.5)'; X.fillRect(x, yy, w, 1); X.restore();
+}
+// 銃の性能を、線でつないだ札で見せる
+function gunCallouts(x, y, w, ax, ay) {
+  const s = calcStats(), rows = [['FIRE RATE', '連射', clamp(s.rate / 15, 0, 1), s.rate.toFixed(1) + '/s'], ['ACCURACY', '精度', clamp(1 - s.spread / 5, 0, 1), Math.round(clamp(1 - s.spread / 5, 0, 1) * 100) + ''], ['STABILITY', '安定', clamp(s.stab / 80, 0, 1), Math.round(s.stab) + ''], ['CAPACITY', '装弾数', clamp(s.mag / 60, 0, 1), s.mag + '']];
+  const h = 30 + rows.length * 30;
+  X.strokeStyle = 'rgba(58,215,255,.5)'; X.lineWidth = 1; X.beginPath(); X.moveTo(ax, ay); X.lineTo(x - 30, y + 18); X.lineTo(x, y + 18); X.stroke(); X.fillStyle = UI.cyan; X.beginPath(); X.arc(ax, ay, 3, 0, 7); X.fill();
+  tpanel(x, y, w, h, { shape: 'glass', a: .72, r: 10 });
+  spaced('WEAPON DATA', x + 14, y + 16, 9, UI.cyan, 'left', 700, 3);
+  rows.forEach(([en, jp, v, lab], i) => {
+    const yy = y + 38 + i * 30; spaced(en, x + 14, yy - 4, 8.5, UI.sub, 'left', 700, 2); text(jp, x + w - 14, yy - 4, 10, '#cfd6e6', 'right', 700);
+    for (let k = 0; k < 12; k++) { X.fillStyle = k < Math.round(v * 12) ? (k > 8 ? UI.amber : UI.cyan) : 'rgba(255,255,255,.1)'; X.beginPath(); const bx = x + 14 + k * ((w - 70) / 12); X.moveTo(bx + 3, yy + 6); X.lineTo(bx + (w - 70) / 12, yy + 6); X.lineTo(bx + (w - 70) / 12 - 3, yy + 12); X.lineTo(bx, yy + 12); X.fill(); }
+    text(lab, x + w - 14, yy + 9, 11, '#fff', 'right', 700, EN);
+  });
 }
 function pedestal(x, y, w, col = UI.cyan) {
   X.save(); X.globalCompositeOperation = 'lighter';
@@ -3510,9 +3654,15 @@ function nameplate(x, y, w, eq, reserve = 0) {
   return gn;
 }
 // プレイヤーの札：階級（経験値と実績）とランク（腕前）
+// ランク名（白）と星（金）を並べて、はばに収まるように描く
+function rankName(tr, x, y, size, maxW, align = 'left') {
+  const sz = Math.max(size, MINF); X.font = `700 ${sz}px ${EN}`; const nw = X.measureText(tr.name + ' ').width; X.font = `700 ${sz}px ${FONT}`; const sw = X.measureText(tr.stars).width;
+  const f = Math.min(1, maxW / Math.max(1, nw + sw)), tw = (nw + sw) * f, x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  textW(tr.name, x0, y, sz, '#fff', nw * f, 'left', 700, EN); textW(tr.stars, x0 + nw * f, y, sz, '#ffd447', sw * f, 'left', 700, FONT);
+}
 function playerCard(x, y, w) {
   const c = classOf(), tr = tierOf(SV.rate), h = 104;
-  tpanel(x, y, w, h, { a: .84, acc: UI.amber, ticks: false, c: 10 });
+  tpanel(x, y, w, h, { a: .84, acc: UI.cyan, shape: 'bracket' });
   // 階級
   classIcon(x + 30, y + 28, 34, c.i);
   spaced('CLASS', x + 56, y + 15, 9, UI.amber, 'left', 700, 2);
@@ -3525,8 +3675,7 @@ function playerCard(x, y, w) {
   // ランク
   tierIcon(x + 30, y + 80, 15, tr);
   spaced('RANK', x + 56, y + 70, 9, tr.col, 'left', 700, 2);
-  X.font = `700 15px ${EN}`; const rf = Math.min(15, 15 * (w - 150) / Math.max(1, X.measureText(tr.en).width));
-  text(tr.en, x + 56, y + 87, rf, '#fff', 'left', 700, EN);
+  rankName(tr, x + 56, y + 87, 15, w - 150);
   text(String(SV.rate), x + w - 14, y + 84, 20, '#fff', 'right', 700, EN);
   const q = clamp((SV.rate - tr.prev) / Math.max(1, tr.next - tr.prev), 0, 1); X.fillStyle = 'rgba(255,255,255,.12)'; X.fillRect(x + 56, y + 95, w - 70, 2); X.fillStyle = tr.col; X.fillRect(x + 56, y + 95, (w - 70) * q, 2);
 }
@@ -3535,7 +3684,7 @@ function rateBadge(x, y, w = 210) {
   tpanel(x, y, w, 42, { a: .82, acc: tr.col, ticks: false, c: 9 });
   tierIcon(x + 22, y + 21, 13, tr);
   spaced('RANK', x + 42, y + 14, 9, tr.col, 'left', 700, 2);
-  X.font = `700 12px ${EN}`; text(tr.en, x + 42, y + 30, Math.min(12, 12 * (w - 110) / Math.max(1, X.measureText(tr.en).width)), '#fff', 'left', 700, EN);
+  rankName(tr, x + 42, y + 30, 12, w - 110);
   text(String(SV.rate), x + w - 12, y + 23, 20, '#fff', 'right', 700, EN);
   const p = clamp((SV.rate - tr.prev) / Math.max(1, tr.next - tr.prev), 0, 1); X.fillStyle = 'rgba(255,255,255,.12)'; X.fillRect(x + 42, y + 36, w - 54, 2); X.fillStyle = tr.col; X.fillRect(x + 42, y + 36, (w - 54) * p, 2);
 }
@@ -3547,21 +3696,23 @@ SCENES.home = {
     drawBg(.32);
     logo(44, 96, 1);
     const gx = Math.max(560, 360 + (W - 700) / 2), gy = H * .43;
-    pedestal(gx, gy + 100, 220);
+    holoStage(gx, gy + 100, 230);
     gun3D(gx - 310, gy - 150, 620, 310, null, { zoom: .88 });
+    holoScan(gx - 250, gy - 110, 500, 220);
+    if (W >= 1100) gunCallouts(W - 236, 182, 216, gx + 150, gy - 20);
     walletBar();
     // メニュー
     const mx = 40, mw = 290;
-    button('start', mx, 150, mw, 66, '出撃', { style: 'primary', size: 28, tag: 'DEPLOY', sub: '13作戦 × 5段階の難易度', align: 'left', arrow: true, pulse: true });
-    button('custom', mx, 224, mw, 52, '武器庫', { style: 'cyan', size: 19, tag: 'ARMORY', align: 'left', arrow: true, sub: 'パーツ・照準・銃の名前' });
+    button('start', mx, 150, mw, 66, '出撃', { style: 'primary', size: 28, tag: 'DEPLOY', sub: '13作戦 × 5段階の難易度', align: 'left', arrow: true, pulse: true, shape: 'slant' });
+    button('custom', mx, 224, mw, 52, '武器庫', { style: 'cyan', size: 19, tag: 'ARMORY', align: 'left', arrow: true, sub: 'パーツ・照準・銃の名前', shape: 'slant' });
     const canPull = SV.tickets >= 1 || SV.chips >= GACHA_COST1;
-    button('gacha', mx, 284, mw, 52, '補給ガチャ', { style: 'pink', size: 19, tag: 'SUPPLY DROP', align: 'left', arrow: true, sweep: canPull, badge: SV.wt > 0 ? '武器チケット' + SV.wt : SV.tickets >= 10 ? '10連OK' : null, sub: '武器・カスタム・スキンの3種' });
+    button('gacha', mx, 284, mw, 52, '補給ガチャ', { shape: 'slant', style: 'pink', size: 19, tag: 'SUPPLY DROP', align: 'left', arrow: true, sweep: canPull, badge: SV.wt > 0 ? '武器チケット' + SV.wt : SV.tickets >= 10 ? '10連OK' : null, sub: '武器・カスタム・スキンの3種' });
     const ready = missionsReady() + achReady();
-    button('missions', mx, 344, mw, 52, 'ミッション・実績', { style: 'green', size: 18, tag: 'MISSIONS', align: 'left', arrow: true, badge: ready ? '受け取れる ' + ready : null, sub: '限定の武器・スキンをねらう' });
-    button('records', mx, 404, mw / 2 - 5, 40, '記録', { style: 'dark', size: 15, tag: 'RECORDS' });
-    button('online', mx + mw / 2 + 5, 404, mw / 2 - 5, 40, 'オンライン', { style: 'red', size: 14, tag: 'QUICK DRAW' });
-    button('settings', mx, 452, mw / 2 - 5, 34, '設定', { style: 'dark', size: 13 });
-    button('help', mx + mw / 2 + 5, 452, mw / 2 - 5, 34, 'あそびかた', { style: 'dark', size: 13 });
+    button('missions', mx, 344, mw, 52, 'ミッション・実績', { shape: 'slant', style: 'green', size: 18, tag: 'MISSIONS', align: 'left', arrow: true, badge: ready ? '受け取れる ' + ready : null, sub: '限定の武器・スキンをねらう' });
+    button('records', mx, 404, mw / 2 - 5, 40, '記録', { style: 'dark', size: 15, tag: 'RECORDS', shape: 'hex' });
+    button('online', mx + mw / 2 + 5, 404, mw / 2 - 5, 40, 'オンライン', { style: 'red', size: 14, tag: 'QUICK DRAW', shape: 'hex' });
+    button('settings', mx, 452, mw / 2 - 5, 34, '設定', { style: 'dark', size: 13, shape: 'pill' });
+    button('help', mx + mw / 2 + 5, 452, mw / 2 - 5, 34, 'あそびかた', { style: 'dark', size: 13, shape: 'pill' });
     playerCard(W - 330, 58, 310);
     // 銃の名前
     const pw = Math.min(520, W - 370), npx = Math.max(350, Math.min(gx - pw / 2, W - 20 - pw));
@@ -3717,6 +3868,7 @@ SCENES.select = {
   key(k) { if (k === 'Escape') go('home'); if (k === 'Tab') this.tab = { train: 'adv', adv: 'mini', mini: 'train' }[this.tab]; if (k === 'ArrowRight' || k === 'ArrowLeft') { SV.diff = clamp(SV.diff + (k === 'ArrowRight' ? 1 : -1), 0, 4); save(); } const L = this.list(); if (k.length === 1 && k >= '1' && k <= String(L.length)) this.start(L[+k - 1]); },
 };
 function wrapText(s, x, y, maxW, size, col, lh, align = 'center') {
+  if (size < MINF) { lh *= MINF / size; size = MINF; }
   X.font = `700 ${size}px ${FONT}`; let line = '', yy = y;
   for (const ch of s) { if (X.measureText(line + ch).width > maxW && !'。、）」！？'.includes(ch)) { text(line, x, yy, size, col, align, 700); line = ch; yy += lh; } else line += ch; }
   if (line) text(line, x, yy, size, col, align, 700);
@@ -3737,8 +3889,13 @@ SCENES.result = {
     const reachedNow = r.mode.track.filter(tr => tr[0] <= cur).length;
     if (reachedNow > this.shown) { this.shown = reachedNow; SE.reward(); }
     if (t > 4.6 && !this.paid) { this.paid = true; SE.gold(); }
-    if (t > 7 && !this.promoted && r.clsUp) { this.promoted = true; SE.fanfare(3); toast('昇進！ ' + CLASSES[r.clsUp.to][0] + '  チケット+' + 3 * (r.clsUp.to - r.clsUp.from), '#ffe14d', W >= 900 ? 52 : H - 182); }
-    if (t > 5.2 && !this.rated) { this.rated = true; if (r.tierUp) { SE.fanfare(2); toast('ランクアップ！ ' + r.tierUp.jp + '  武器チケット+1', '#ffe14d', W >= 900 ? 52 : H - 182); } else if (r.newM && r.newM.length) { SE.reward(); toast('ミッション達成 ' + r.newM.length + '件！', '#7fffb0', W >= 900 ? 52 : H - 182); } }
+    if (t > 6.6 && !this.promoted && (r.clsUp || r.tierUp) && !MODAL) {
+      this.promoted = true; const L = [];
+      if (r.tierUp) L.push({ kind: r.tierUp.newRank ? 'rank' : 'star', tr: r.tierUp, col: r.tierUp.col, reward: r.tierUp.newRank ? '武器チケット +1' : 'チップ +' + r.tierUp.chips });
+      if (r.clsUp) { const n = r.clsUp.to - r.clsUp.from; let wt = 0; for (let k = r.clsUp.from + 1; k <= r.clsUp.to; k++) if (k % 4 === 0) wt++; L.push({ kind: 'class', from: r.clsUp.from, to: r.clsUp.to, col: UI.amber, reward: 'チケット +' + 3 * n + (wt ? '　武器チケット +' + wt : '') }); }
+      showPromo(L);
+    }
+    if (t > 5.2 && !this.rated) { this.rated = true; if (r.newM && r.newM.length) { SE.reward(); toast('ミッション達成 ' + r.newM.length + '件！', '#7fffb0', W >= 900 ? 52 : H - 182); } }
   },
   skip() { if (this.t < 5) { this.t = 5; this.stamped = true; this.paid = true; this.shown = this.r.mode.track.filter(tr => tr[0] <= this.r.hits).length; } },
   down() { this.skip(); },
@@ -3751,7 +3908,7 @@ SCENES.result = {
     // ランク（レート）と経験値
     { const ka = clamp((t - 4.6) / .8, 0, 1), cur = Math.round(lerp(r.rateBefore, r.rateAfter, easeOut(ka))), tr = tierOf(cur), w = 280, x = W - 40 - w, y = 14, h = 70;
       tpanel(x, y, w, h, { a: .85, acc: tr.col, ticks: false, c: 9 }); tierIcon(x + 24, y + 22, 13, tr);
-      spaced('RANK', x + 46, y + 13, 9, tr.col, 'left', 700, 2); X.font = `700 12px ${EN}`; text(tr.en, x + 46, y + 29, Math.min(12, 12 * 120 / Math.max(1, X.measureText(tr.en).width)), '#fff', 'left', 700, EN);
+      spaced('RANK', x + 46, y + 13, 9, tr.col, 'left', 700, 2); rankName(tr, x + 46, y + 29, 12, 150);
       text(String(cur), x + w - 60, y + 22, 20, '#fff', 'right', 700, EN);
       if (t > 4.6) text((r.rd >= 0 ? '+' : '') + r.rd, x + w - 14, y + 22, 13, r.rd >= 0 ? '#7fffb0' : '#ff8a9a', 'right', 700, EN);
       X.fillStyle = 'rgba(255,255,255,.1)'; X.fillRect(x + 10, y + 39, w - 20, 1);
@@ -3808,10 +3965,10 @@ SCENES.result = {
     if (t >= 5 && r.newM && r.newM.length) { const msg = 'ミッション達成：' + r.newM[0].title + (r.newM.length > 1 ? ' ほか' + (r.newM.length - 1) + '件' : ''); X.fillStyle = 'rgba(8,24,16,.85)'; X.font = `800 13px ${FONT}`; const mw = Math.min(W - 80, X.measureText(msg).width + 40); cham(W / 2 - mw / 2, H - 140, mw, 28, 7); X.fill(); X.fillStyle = UI.green; X.fillRect(W / 2 - mw / 2, H - 133, 3, 14); text(msg, W / 2, H - 126, 13, '#bfffd8', 'center', 800); }
     if (t >= 5) {
       const by = H - 102, bw2 = Math.min(220, (W - 120) / 3);
-      button('again', W / 2 - bw2 * 1.5 - 12, by, bw2, 60, 'もう一回', { style: 'primary', size: 20, tag: 'RETRY', sub: r.mode.name });
+      button('again', W / 2 - bw2 * 1.5 - 12, by, bw2, 60, 'もう一回', { style: 'primary', size: 20, tag: 'RETRY', sub: r.mode.name, shape: 'slant' });
       const can = SV.tickets >= 1 || SV.chips >= GACHA_COST1;
-      button('gacha', W / 2 - bw2 / 2, by, bw2, 60, '補給ガチャ', { style: 'pink', size: 19, tag: 'SUPPLY DROP', sweep: can, pulse: can, sub: 'チップ ' + fmt(SV.chips) + ' / チケット ' + SV.tickets });
-      button('home', W / 2 + bw2 / 2 + 12, by, bw2, 60, '作戦えらび', { style: 'dark', size: 18, tag: 'MISSIONS' });
+      button('gacha', W / 2 - bw2 / 2, by, bw2, 60, '補給ガチャ', { shape: 'hex', style: 'pink', size: 19, tag: 'SUPPLY DROP', sweep: can, pulse: can, sub: 'チップ ' + fmt(SV.chips) + ' / チケット ' + SV.tickets });
+      button('home', W / 2 + bw2 / 2 + 12, by, bw2, 60, '作戦えらび', { style: 'dark', size: 18, tag: 'MISSIONS', shape: 'slant' });
     } else text('タップで早送り', W / 2, H - 60, 13, 'rgba(255,255,255,.55)', 'center', 700);
     drawParts();
   },
@@ -3904,9 +4061,9 @@ SCENES.gacha = {
     // ボタン
     const rx = bx + bw + 24, rw = W - rx - 24;
     const p1 = canPay(B, 1), pn = canPay(B, B.n);
-    button('pull1', rx, by + 4, rw, 84, '1回引く', { style: 'cyan', size: 22, tag: 'SINGLE', sub: payText(B, 1), disabled: !p1 });
-    button('pullN', rx, by + 100, rw, 104, B.n + '回引く', { style: 'gold', size: 26, tag: B.n + ' PULL', sub: payText(B, B.n), disabled: !pn, sweep: !!pn, pulse: !!pn, badge: 'SR以上1つ確定' });
-    button('rates', rx, by + 216, rw, 40, '提供割合', { style: 'dark', size: 14 });
+    button('pull1', rx, by + 4, rw, 84, '1回引く', { shape: 'hex', style: 'cyan', size: 22, tag: 'SINGLE', sub: payText(B, 1), disabled: !p1 });
+    button('pullN', rx, by + 100, rw, 104, B.n + '回引く', { shape: 'hex', style: 'gold', size: 26, tag: B.n + ' PULL', sub: payText(B, B.n), disabled: !pn, sweep: !!pn, pulse: !!pn, badge: 'SR以上1つ確定' });
+    button('rates', rx, by + 216, rw, 40, '提供割合', { style: 'dark', size: 14, shape: 'pill' });
     if (B.cur === 'wt' && !p1) wrapText('武器チケットは、ハードミッション・統計の報酬・レートのランクアップでもらえます。', rx + 4, by + 278, rw - 8, 11, '#ff9ab0', 16, 'left');
     else if (!p1) text('射撃でチップを集めよう', rx + rw / 2, by + 280, 12, '#ff9ab0', 'center', 800);
     text('チップ・チケット・武器チケットはゲームの中だけで手に入ります', W / 2, H - 18, 11, 'rgba(255,255,255,.5)', 'center', 700);
@@ -4140,10 +4297,10 @@ SCENES.gachaAnim = {
       let sum = `NEW ${news}`; if (ups) sum += `  ・  レベルアップ ${ups}`; if (ref) sum += `  ・  最大レベルのためチップ +${ref}`;
       text(sum, W / 2, this.n === 1 ? 46 : 40, 15, '#ffe9a8', 'center', 900);
       const by = H - 76, can = !!canPay(BANNER[SCENES.gacha.bk], this.n);
-      button('again', W / 2 - 330, by, 210, 56, 'もう一回', { style: 'gold', size: 22, disabled: !can, sub: this.n + '回' });
-      button('custom', W / 2 - 105, by, 210, 56, '武器庫で装備', { style: 'cyan', size: 18, tag: 'ARMORY' });
-      button('back2', W / 2 + 120, by, 210, 56, 'ガチャにもどる', { style: 'dark', size: 17 });
-    } else button('skip', W - 150, 16, 130, 42, 'スキップ ▶▶', { style: 'dark', size: 15 });
+      button('again', W / 2 - 330, by, 210, 56, 'もう一回', { shape: 'hex', style: 'gold', size: 22, disabled: !can, sub: this.n + '回' });
+      button('custom', W / 2 - 105, by, 210, 56, '武器庫で装備', { style: 'cyan', size: 18, tag: 'ARMORY', shape: 'slant' });
+      button('back2', W / 2 + 120, by, 210, 56, 'ガチャにもどる', { style: 'dark', size: 17, shape: 'pill' });
+    } else button('skip', W - 150, 16, 130, 42, 'スキップ ▶▶', { style: 'dark', size: 15, shape: 'pill' });
   },
   button(id) {
     if (id === 'skip') this.skipAll();
@@ -4314,7 +4471,7 @@ function modText(it) {
 function modalFrame(title, w, h) {
   X.fillStyle = 'rgba(2,3,8,.8)'; X.fillRect(0, 0, W, H);
   const x = W / 2 - w / 2, y = H / 2 - h / 2;
-  tpanel(x, y, w, h, { a: .96 });
+  tpanel(x, y, w, h, { a: .94, shape: 'glass', r: 16 });
   text(title, x + 24, y + 32, 20, '#fff', 'left', 900);
   iconBtn('close', x + w - 32, y + 30, 18, () => { X.strokeStyle = '#fff'; X.lineWidth = 3; X.lineCap = 'round'; X.beginPath(); X.moveTo(-6, -6); X.lineTo(6, 6); X.moveTo(6, -6); X.lineTo(-6, 6); X.stroke(); });
   return [x, y];
@@ -4370,7 +4527,7 @@ function openHelp() {
         helpIcon(l[0], cx, cy, 40);
         text(l[1], cx + 32, cy - 8, 14, '#fff', 'left', 900); text(l[2], cx + 32, cy + 11, 11, '#b9c3d2', 'left', 700);
       });
-      wrapText('作戦は5段階の難易度（EASY〜INSANE）から選べます。遊ぶと経験値がたまり、ミッションと実績もそろうと階級が上がります。スコアでレートが上下し、ランク（IRON〜APEX）が決まります。スナイパーは遠いほど弾が落ちるのでスコープの目もりで少し上を、強風では風上へずらします。武器・カスタム・スキンの3つのガチャ、ミッション限定の品、オンライン早撃ちもあります。', x + 24, y + h - 100, w - 48, 12, '#ffe9a8', 18, 'left');
+      wrapText('作戦は5段階の難易度（EASY〜INSANE）から選べます。遊ぶと経験値がたまり、ミッションと実績もそろうと階級が上がります。スコアでレートが上下し、ランク（IRON〜APEX、それぞれ星1〜5）が決まります。スナイパーは遠いほど弾が落ちるのでスコープの目もりで少し上を、強風では風上へずらします。武器・カスタム・スキンの3つのガチャ、ミッション限定の品、オンライン早撃ちもあります。', x + 24, y + h - 100, w - 48, 12, '#ffe9a8', 18, 'left');
     },
     button(id) { if (id === 'close') MODAL = null; },
     key(k) { if (k === 'Escape') MODAL = null; },
@@ -4379,20 +4536,41 @@ function openHelp() {
 function openRates(B) {
   B = B || BANNER.custom;
   MODAL = {
-    owns: id => id === 'close',
+    sel: 6,
+    owns: id => id === 'close' || id.startsWith('rr:'),
     draw() {
-      const w = Math.min(W - 40, 900), [x, y] = modalFrame('提供割合  ' + B.name, w, 480);
-      const cw = (w - 40) / 4;
+      const w = Math.min(W - 24, 920), h = Math.min(H - 20, 520), [x, y] = modalFrame('提供割合  ' + B.name, w, h);
+      // 左：レアリティごとの割合（押すと右に中身）
+      const lw = Math.min(330, w * .42), top = y + 56, foot = 46, rh = Math.min(50, (h - 56 - foot - 8) / RAR.length);
       RAR.forEach((R, r) => {
-        const cx = x + 20 + r * cw, items = bannerPool(B, r);
-        rarBadge(cx + 26, y + 70, r, .95); text(R.w + '%', cx + 56, y + 70, 18, '#fff', 'left', 900, EN);
-        text('1つあたり ' + (R.w / items.length).toFixed(2) + '%', cx + 10, y + 96, 11, '#9aa3c8', 'left', 700);
-        items.forEach((it, j) => text(it.name + '（' + SLOTNAME[it.slot] + '）', cx + 10, y + 120 + j * 18.5, Math.min(12, (cw - 16) / ((it.name + SLOTNAME[it.slot]).length + 2) * 1.05), SV.owned[it.id] ? '#fff' : '#8a90b8', 'left', 700));
+        const yy = top + r * rh, items = bannerPool(B, r), own = items.filter(it => SV.owned[it.id]).length, on = this.sel === r;
+        X.fillStyle = on ? 'rgba(58,215,255,.13)' : 'rgba(255,255,255,.035)'; cham(x + 16, yy, lw, rh - 4, 6); X.fill();
+        if (on) { X.strokeStyle = UI.cyan; X.lineWidth = 1.2; cham(x + 16.5, yy + .5, lw - 1, rh - 5, 6); X.stroke(); }
+        const cy = yy + (rh - 4) / 2, bs = Math.min(.8, (rh - 8) / 30);
+        rarBadge(x + 46, cy, r, bs);
+        text(R.w + '%', x + 84, cy - (rh > 36 ? 7 : 0), 16, '#fff', 'left', 900, EN);
+        if (rh > 36) textW(items.length ? '1つ ' + (R.w / items.length).toFixed(2) + '%' : 'なし', x + 84, cy + 10, 10.5, '#9aa3c8', lw - 160, 'left', 700);
+        textW(R.en, x + lw - 64, cy - (rh > 36 ? 7 : 0), 9.5, R.col, 90, 'right', 700, EN);
+        text(own + ' / ' + items.length, x + lw + 4, cy, 13, own === items.length && items.length ? UI.green : '#cfd6e6', 'right', 700, EN);
+        BTNS.push({ id: 'rr:' + r, x: x + 16, y: yy, w: lw, h: rh - 4 });
       });
-      wrapText(`${B.n}回引くと SR以上が1つ確定。${B.pity}回 SSRが出ないと次は SSR以上が確定。同じものはレベルアップ（最大Lv${MAXLV}）、最大のあとはチップに変わります。ミッション限定品はガチャでは出ません。`, x + 24, y + 440, w - 48, 12, '#ffe9a8', 18, 'left');
+      // 右：選んだレアリティの中身
+      const rx = x + 32 + lw, rw = x + w - 16 - rx, items = bannerPool(B, this.sel), R = RAR[this.sel];
+      X.fillStyle = 'rgba(255,255,255,.035)'; cham(rx, top, rw, h - 56 - foot - 4, 8); X.fill();
+      text(R.name + '  ' + R.en, rx + 14, top + 18, 14, R.col, 'left', 900, EN);
+      textW('1回あたり ' + R.w + '%　（持っているものは白）', rx + rw - 12, top + 18, 11, '#9aa3c8', rw * .5, 'right', 700);
+      const cols = rw > 420 ? 2 : 1, cw = (rw - 28) / cols, ih = Math.min(26, (h - 56 - foot - 44) / Math.max(1, Math.ceil(items.length / cols)));
+      if (!items.length) text('このレアリティはありません', rx + rw / 2, top + 70, 13, UI.sub, 'center', 700);
+      items.forEach((it, j) => {
+        const cx2 = rx + 14 + (j % cols) * cw, cy2 = top + 44 + Math.floor(j / cols) * ih + ih / 2, has = SV.owned[it.id];
+        X.fillStyle = R.col; X.globalAlpha = has ? 1 : .35; X.fillRect(cx2, cy2 - 5, 3, 10); X.globalAlpha = 1;
+        textW(it.name, cx2 + 10, cy2, 12.5, has ? '#fff' : '#8a90b8', cw * .62, 'left', 700);
+        textW(SLOTNAME[it.slot], cx2 + cw - 10, cy2, 10.5, has ? '#9fdcff' : '#6a7090', cw * .3, 'right', 700);
+      });
+      wrapText(`${B.n}回まとめて引くと SR以上が1つ確定。${B.pity}回 SSR以上が出ないと、次は SSR以上が確定。同じものはレベルアップ（最大Lv${MAXLV}）、最大のあとはチップに変わります。ミッション限定品は出ません。`, x + w / 2, y + h - foot + 12, w - 40, 11.5, '#ffe9a8', 16, 'center');
     },
-    button(id) { if (id === 'close') MODAL = null; },
-    key(k) { if (k === 'Escape') MODAL = null; },
+    button(id) { if (id === 'close') MODAL = null; else if (id.startsWith('rr:')) { this.sel = +id.slice(3); } },
+    key(k) { if (k === 'Escape') MODAL = null; if (k === 'ArrowUp') this.sel = Math.max(0, this.sel - 1); if (k === 'ArrowDown') this.sel = Math.min(6, this.sel + 1); },
   };
 }
 
@@ -4431,7 +4609,7 @@ SCENES.missions = {
       X.strokeStyle = on ? UI.green : 'rgba(255,255,255,.15)'; X.lineWidth = 1; cham(x + .5, y + .5, w - 1, 37, 8); X.stroke();
       if (on) { X.fillStyle = UI.green; X.fillRect(x + 8, y + 35, w - 16, 3); }
       spaced(en, x + 14, y + 13, 9, on ? UI.green : UI.sub, 'left', 700, 2); text(jp, x + 14, y + 28, 14, on ? '#fff' : '#b8c2d0', 'left', 900);
-      if (n) { X.fillStyle = UI.red; cham(x + w - 40, y + 10, 28, 18, 5); X.fill(); text(String(n), x + w - 26, y + 19, 11, '#fff', 'center', 700, EN); }
+      if (n) { X.fillStyle = UI.red; shapePath('pill', x + w - 30, y - 8, 30, 18); X.fill(); text(String(n), x + w - 15, y + 1, 11, '#fff', 'center', 700, EN); }
       BTNS.push({ id: 'tab:' + k, x, y, w, h: 38 });
     });
     if (this.tab === 'mission') this.drawMissions(); else this.drawStats();
@@ -4470,8 +4648,8 @@ SCENES.missions = {
       if (it && !got) { rarBadge(x + w - 260, cy, it.rar, .7); }
       const bx = x + w - 112;
       if (got) text('受け取りずみ', bx + 50, cy, 12, '#6b7383', 'center', 800);
-      else if (done) button('claim:' + m.id, bx, y + 4, 104, rh - 13, '受け取る', { style: 'primary', size: 13, c: 6, pulse: true });
-      else if (m.mode) button('go:' + m.id, bx, y + 4, 104, rh - 13, '挑戦する', { style: 'dark', size: 13, c: 6 });
+      else if (done) button('claim:' + m.id, bx, y + 4, 104, rh - 13, '受け取る', { style: 'primary', size: 13, c: 6, pulse: true, shape: 'pill' });
+      else if (m.mode) button('go:' + m.id, bx, y + 4, 104, rh - 13, '挑戦する', { style: 'dark', size: 13, c: 6, shape: 'slant' });
     });
   },
   drawStats() {
@@ -4479,8 +4657,8 @@ SCENES.missions = {
     tpanel(x, y, lw, H - y - 30, { a: .85, acc: UI.cyan });
     spaced('STATISTICS', x + 18, y + 20, 10, UI.cyan, 'left', 700, 3);
     const tr = tierOf(SV.rate), cl = classOf(), rows = [['ランク', tr.en + '  ' + SV.rate], ['最高ランク', tierOf(SV.rateMax).en + '  ' + SV.rateMax], ['階級', cl.name], ['経験値', fmt(SV.xp)], ['実績ポイント', achPoints()], ['撃った弾', fmt(S.shots) + '発'], ['当てた的', fmt(SV.totalHits) + '個'], ['ヘッドショット等', fmt(S.heads) + '回'], ['命中率（通算）', S.shots ? Math.round(Math.min(1, SV.totalHits / S.shots) * 100) + '%' : '---'], ['遊んだ回数', S.rounds + '回'], ['遊んだ時間', Math.floor(S.playSec / 60) + '分'], ['最大コンボ', S.combo], ['いちばん遠い命中', S.longest + 'm'], ['サバイバル最長', (S.survive || 0) >= 60 ? timeStr(S.survive) : (S.survive || 0) + '秒'], ['ガチャ', S.pulls + '回'], ['コレクション', collectionCount() + ' / ' + ITEMS.length], ['オンラインの勝ち', (S.onlineWin || 0) + ' / ' + (S.online || 0) + '戦']];
-    const rh = Math.min(26, (H - y - 60) / rows.length);
-    rows.forEach((r, i) => { const yy = y + 40 + i * rh; X.fillStyle = 'rgba(255,255,255,.05)'; X.fillRect(x + 16, yy + rh / 2 - 1, lw - 32, 1); text(r[0], x + 18, yy, 11.5, UI.sub, 'left', 800); X.font = `800 12px ${FONT}`; const v = String(r[1]); text(v, x + lw - 18, yy, Math.min(12.5, 12.5 * (lw - 150) / Math.max(1, X.measureText(v).width)), '#fff', 'right', 800); });
+    const rh = Math.min(26, (H - y - 30 - 52) / (rows.length - 1));
+    rows.forEach((r, i) => { const yy = y + 40 + i * rh; X.fillStyle = 'rgba(255,255,255,.05)'; X.fillRect(x + 16, yy + rh / 2 - 1, lw - 32, 1); text(r[0], x + 18, yy, 11.5, UI.sub, 'left', 800); textW(String(r[1]), x + lw - 18, yy, 12, '#fff', lw - 140, 'right', 800); });
     // 統計の報酬
     const ax = x + lw + 16, aw = W - ax - 40, ah = 42, per = Math.max(4, Math.floor((H - y - 44) / ah)), pages = Math.ceil(ACH.length / per);
     const ordA = a => { const c = SV.ach[a.k] || 0; return c >= a.tiers.length ? 2 : a.get() >= a.tiers[c][0] ? 0 : 1; };
@@ -4497,7 +4675,7 @@ SCENES.missions = {
       const px = ax + 18 + a.tiers.length * 11 + 6, pw = Math.max(40, rx2 - 110 - px), p = all ? 1 : clamp(v / goal, 0, 1);
       X.fillStyle = 'rgba(255,255,255,.1)'; X.fillRect(px, yy + 25, pw, 4); X.fillStyle = ready || all ? UI.green : UI.cyan; X.fillRect(px, yy + 25, pw * p, 4);
       text(a.fmtv ? a.fmtv(v) + ' / ' + a.fmtv(goal) : fmt(Math.min(v, goal)) + ' / ' + fmt(goal) + a.unit, rx2, yy + 28, 11, '#cfd6e6', 'right', 700);
-      if (ready) button('ach:' + a.k, ax + aw - 104, yy + 4, 96, ah - 13, '受け取る', { style: 'primary', size: 13, c: 6, pulse: true });
+      if (ready) button('ach:' + a.k, ax + aw - 104, yy + 4, 96, ah - 13, '受け取る', { style: 'primary', size: 13, c: 6, pulse: true, shape: 'pill' });
     });
   },
   claim(rw, label) {
@@ -4704,17 +4882,19 @@ SCENES.online = {
       text('2人で同じ合図の早撃ちを5本勝負。速く撃ったほうの勝ち。', cx, py + 36, 15, '#fff', 'center', 900);
       wrapText('サーバーを使わず、2台を直接つなぎます。ホストの「招待コード」をゲストに送り、ゲストの「返事コード」をホストに送り返すとつながります（LINEなどでコードを送り合ってください）。', cx, py + 64, pw - 80, 12, '#b9c3d2', 18, 'center');
       const bw = Math.min(300, (pw - 80) / 2);
-      button('host', cx - bw - 10, py + 130, bw, 84, '部屋を作る', { style: 'primary', size: 22, tag: 'HOST', sub: S === 'making' ? 'コードを作っています…' : '招待コードを作る' });
-      button('join', cx + 10, py + 130, bw, 84, '部屋に入る', { style: 'cyan', size: 22, tag: 'JOIN', sub: '招待コードを貼る' });
+      button('host', cx - bw - 10, py + 130, bw, 84, '部屋を作る', { shape: 'slant', style: 'primary', size: 22, tag: 'HOST', sub: S === 'making' ? 'コードを作っています…' : '招待コードを作る' });
+      button('join', cx + 10, py + 130, bw, 84, '部屋に入る', { shape: 'slant', style: 'cyan', size: 22, tag: 'JOIN', sub: '招待コードを貼る' });
       text('難易度：' + DIFFS[SV.diff].en + '（ホストの難易度で遊びます。作戦えらびで変えられます）', cx, py + 240, 12, DIFFS[SV.diff].col, 'center', 800);
       wrapText('つながらないとき：同じWi-Fiだとつながりやすく、会社や学校のネットワークなど一部の回線ではつながらないことがあります。', cx, py + 268, pw - 80, 11, UI.sub, 16, 'center');
       if (ONLINE.err) text(ONLINE.err, cx, py + 318, 13, '#ff9ab0', 'center', 800);
-      button('practice', cx - 120, H - 96, 240, 40, 'ひとりで早撃ち練習', { style: 'dark', size: 14 });
+      button('practice', cx - 120, H - 96, 240, 40, 'ひとりで早撃ち練習', { style: 'dark', size: 14, shape: 'pill' });
     } else if (S === 'hostWait' || S === 'guestWait' || S === 'connecting') {
+      spaced(S === 'connecting' ? 'ESTABLISHING LINK' : 'AWAITING SIGNAL', cx, py + 36, 12, UI.cyan, 'center', 700, 6);
       text(S === 'connecting' ? 'つないでいます…' : '相手のコードを待っています', cx, py + 60, 18, '#fff', 'center', 900);
-      const a = T * 4; for (let i = 0; i < 8; i++) { X.globalAlpha = (i / 8); X.fillStyle = UI.red; X.beginPath(); X.arc(cx + Math.cos(a + i * .78) * 26, py + 130 + Math.sin(a + i * .78) * 26, 4, 0, 7); X.fill(); } X.globalAlpha = 1;
-      button('reopen', cx - 120, py + 190, 240, 44, 'コードの画面を開く', { style: 'cyan', size: 15 });
-      button('cancel', cx - 120, py + 244, 240, 40, 'やめる', { style: 'dark', size: 14 });
+      const host = ONLINE.role === 'host', cur = S === 'connecting' ? 2 : 1;
+      waitRadar(cx - 120, py + 125, 46, host ? ['招待コードを作った', '相手の返事コードを待つ', 'つないで部屋に入る'] : ['招待コードを読んだ', '返事コードを相手に送る', 'つないで部屋に入る'], cur);
+      button('reopen', cx - 120, py + 190, 240, 44, 'コードの画面を開く', { style: 'cyan', size: 15, shape: 'round' });
+      button('cancel', cx - 120, py + 244, 240, 40, 'やめる', { style: 'dark', size: 14, shape: 'pill' });
     } else if (S === 'lobby') {
       const me = myCard(), op = ONLINE.oppCard, cw = (pw - 60) / 2;
       [[me, 'あなた', ONLINE.ready], [op, '相手', ONLINE.oppReady]].forEach(([c, who, rd], i) => {
@@ -4723,15 +4903,15 @@ SCENES.online = {
         text(who, x + 16, y + 20, 13, '#9fdcff', 'left', 900);
         if (!c) { text('…', x + cw / 2, y + 80, 20, UI.sub, 'center', 700); return; }
         classIcon(x + 34, y + 64, 36, c.cls); X.font = `700 13px ${EN}`; text(CLASSES[c.cls][0], x + 60, y + 58, Math.min(13, 13 * (cw - 80) / Math.max(1, X.measureText(CLASSES[c.cls][0]).width)), '#fff', 'left', 700, EN);
-        const tr = tierOf(c.rate); tierIcon(x + 34, y + 110, 14, tr); text(tr.en + '  ' + c.rate, x + 60, y + 110, 12, '#fff', 'left', 700, EN);
-        text(c.gun, x + 60, y + 78, 11, UI.sub, 'left', 700);
+        const tr = tierOf(c.rate); tierIcon(x + 34, y + 110, 14, tr); rankName(tr, x + 60, y + 110, 12, cw - 130); text(String(c.rate), x + cw - 16, y + 110, 12, '#fff', 'right', 700, EN);
+        textW(c.gun, x + 60, y + 78, 11, UI.sub, cw - 76, 'left', 700);
         text(rd ? 'READY' : '準備中', x + cw - 16, y + 20, 13, rd ? UI.green : UI.sub, 'right', 700, EN);
       });
       text('ping ' + (ONLINE.ping || '-') + 'ms', px + pw - 20, py + 190, 11, UI.sub, 'right', 700, EN);
       text(ONLINE.role === 'host' ? '2人とも準備OKになったら、ホストが開始を押します' : 'ホストが開始するのを待っています', cx, py + 200, 13, '#cfd6e6', 'center', 800);
       button('ready', cx - 230, py + 222, 220, 56, ONLINE.ready ? '準備OK！' : '準備する', { style: ONLINE.ready ? 'green' : 'cyan', size: 18 });
-      if (ONLINE.role === 'host') button('start', cx + 10, py + 222, 220, 56, '開始', { style: 'primary', size: 22, tag: 'START', disabled: !(ONLINE.ready && ONLINE.oppReady) });
-      button('leave', cx - 110, py + 292, 220, 38, '部屋を出る', { style: 'dark', size: 13 });
+      if (ONLINE.role === 'host') button('start', cx + 10, py + 222, 220, 56, '開始', { shape: 'hex', style: 'primary', size: 22, tag: 'START', disabled: !(ONLINE.ready && ONLINE.oppReady) });
+      button('leave', cx - 110, py + 292, 220, 38, '部屋を出る', { style: 'dark', size: 13, shape: 'pill' });
     }
   },
   button(id) {
@@ -4908,7 +5088,7 @@ SCENES.layout = {
     button('smaller', bx, by, 92, 36, '小さく', { style: 'dark', size: 13 });
     button('bigger', bx + 100, by, 92, 36, '大きく', { style: 'dark', size: 13 });
     button('reset', bx + 200, by, 110, 36, '標準にもどす', { style: 'dark', size: 12 });
-    button('done', W - 170, by, 130, 40, '決定', { style: 'primary', size: 16 });
+    button('done', W - 170, by, 130, 40, '決定', { style: 'primary', size: 16, shape: 'hex' });
   },
   hit(x, y) { const TBL = layoutTB(); let best = null; for (const [k] of LAYOUT_KEYS) { const b = TBL[k], d = Math.hypot(x - b.x, y - b.y); if (d < b.r + 12 && (!best || d < best.d)) best = { k, d }; } return best && best.k; },
   down(x, y) { const k = this.hit(x, y); if (k) { this.sel = k; this.drag = k; } },
@@ -4929,16 +5109,184 @@ SCENES.layout = {
   key(k) { if (k === 'Escape') this.button('done'); },
 };
 // ============================================================
+//  第5.1版：タイトル画面・ランクと階級が上がるときの演出・待ちの画面
+// ============================================================
+// ---------- タイトル画面 ----------
+// 射撃場の奥へカメラがゆっくり進み、ネオンのロゴがときどきグリッチする。押すとホームへ
+SCENES.title = {
+  world: 'indoor',
+  enter() { this.t = 0; this.out = 0; this.glT = 2; this.gl = 0; bgmPlay('menu'); },
+  camFn(cam) {
+    const t = this.t, k = (t * .05) % 1;
+    cam.fov = 58; cam.position.set(Math.sin(t * .23) * .9, 1.35 + Math.sin(t * .31) * .18, 1.6 - k * 7);
+    cam.rotation.set(-.05 + Math.sin(t * .17) * .03, Math.sin(t * .13) * .22, Math.sin(t * .2) * .03);
+  },
+  update(dt) {
+    this.t += dt; this.glT -= dt; if (this.glT <= 0) { this.gl = .22; this.glT = rnd(1.8, 3.6); } this.gl = Math.max(0, this.gl - dt);
+    if (this.out) { this.out += dt; if (this.out > .55 && !TR) go('home'); }
+    if (Math.random() < dt * 14) PARTS.length < 260 && addP({ x: rnd(0, W), y: H + 4, vx: rnd(-10, 10), vy: rnd(-90, -40), life: rnd(2, 4), size: rnd(1, 2.4), col: Math.random() < .5 ? UI.cyan : UI.pink, type: 'dot', drag: 0 });
+  },
+  draw() {
+    const t = this.t;
+    // 暗さと光の筋
+    const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(3,4,10,.55)'); g.addColorStop(.55, 'rgba(3,4,10,.15)'); g.addColorStop(1, 'rgba(3,4,10,.8)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+    X.save(); X.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) { const yy = ((t * (40 + i * 13) + i * 170) % (H + 200)) - 100; const gg = X.createLinearGradient(0, yy - 30, 0, yy + 30); gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(.5, i % 2 ? 'rgba(255,90,217,.06)' : 'rgba(58,215,255,.07)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = gg; X.fillRect(0, yy - 30, W, 60); }
+    X.restore();
+    drawMotes();
+    // 中央の銃（ゆっくり1回転）
+    const gw = Math.min(W * .6, 720), gh = Math.min(gw * .46, H * .4), gx = W / 2 - gw / 2, gy = H * .52 - gh * .5;
+    pedestal(W / 2, gy + gh * .9, gw * .32, UI.pink);
+    gun3D(gx, gy, gw, gh, null, { spin: -Math.PI / 2 + t * .45, tilt: .12 + Math.sin(t * .5) * .05, zoom: .95 });
+    // ロゴ
+    titleLogo(W / 2, H * .24, Math.min(1.25, W / 900), this.gl);
+    // 下のスタート
+    const blink = .55 + .45 * Math.sin(t * 4), msg = PTR.type === 'touch' || MOBILE ? 'TAP TO START' : 'CLICK  OR  PRESS ENTER';
+    X.save(); X.globalAlpha = blink; spaced(msg, W / 2, H - 92, 16, '#fff', 'center', 700, 6); X.restore();
+    text('画面を押してスタート', W / 2, H - 68, 12, UI.sub, 'center', 700);
+    // 角のHUD
+    titleHUD(t);
+    if (SV.st && SV.st.rounds > 0) { const c = classOf(), tr = tierOf(SV.rate); classIcon(34, H - 34, 18, c.i); textW(c.name, 56, H - 40, 11, '#fff', 200, 'left', 700, EN); rankName(tr, 56, H - 24, 10, 200); }
+    spaced('v' + VERSION, W - 22, H - 26, 10, UI.sub, 'right', 700, 2);
+    BTNS.push({ id: 'start', x: 0, y: 0, w: W, h: H });
+    if (this.out) { X.fillStyle = `rgba(255,255,255,${Math.max(0, .9 - this.out * 2.2)})`; X.fillRect(0, 0, W, H); }
+  },
+  button(id) { if (id === 'start' && !this.out) { this.out = .001; SE.impact(); haptic(40); burst(W / 2, H * .5, UI.cyan, 40, 520, 'spark', { size: 3 }); } },
+  key(k) { if (k === 'Enter' || k === ' ') this.button('start'); },
+};
+function titleLogo(cx, cy, s, gl) {
+  X.save(); X.translate(cx, cy); X.scale(s, s);
+  X.font = `italic 700 96px ${EN}`; X.textBaseline = 'alphabetic'; X.textAlign = 'left';
+  const w1 = X.measureText('NEON').width, w2 = X.measureText('SHOT').width, gap = 26, tw = w1 + gap + w2, x0 = -tw / 2;
+  const draw = (dx, col, mode) => {
+    X.save(); X.translate(dx, 0);
+    if (mode === 'glow') { X.shadowColor = UI.cyan; X.shadowBlur = 26; }
+    X.fillStyle = col; X.fillText('NEON', x0, 30);
+    X.lineWidth = 2.4; X.strokeStyle = col === '#fff' ? UI.pink : col; if (mode === 'glow') X.shadowColor = UI.pink; X.strokeText('SHOT', x0 + w1 + gap, 30);
+    X.restore();
+  };
+  if (gl > 0) { X.globalCompositeOperation = 'lighter'; X.globalAlpha = .8; draw(-6, 'rgba(255,40,90,1)'); draw(6, 'rgba(40,220,255,1)'); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; }
+  draw(0, '#fff', 'glow');
+  // グリッチの横ずれ
+  if (gl > 0) { for (let i = 0; i < 4; i++) { const yy = rnd(-60, 30), hh = rnd(4, 14); X.save(); X.beginPath(); X.rect(x0 - 20, yy, tw + 40, hh); X.clip(); X.clearRect && 0; X.fillStyle = 'rgba(5,7,12,.9)'; X.fillRect(x0 - 20, yy, tw + 40, hh); draw(rnd(-24, 24), i % 2 ? UI.cyan : '#fff'); X.restore(); } }
+  // 下の線と小さな文字
+  X.fillStyle = UI.amber; X.beginPath(); X.moveTo(x0 - 30, -58); X.lineTo(x0 - 14, -58); X.lineTo(x0 - 26, 32); X.lineTo(x0 - 42, 32); X.closePath(); X.fill();
+  X.fillStyle = 'rgba(255,255,255,.35)'; X.fillRect(x0, 46, tw, 1); X.fillStyle = UI.cyan; X.fillRect(x0, 45, 70, 3);
+  spaced('TACTICAL AIM TRAINER  ×  SUPPLY DROP', 0, 64, 12, UI.amber, 'center', 700, 5);
+  text('ネオンショット', 0, 86, 15, '#dfe6f0', 'center', 900);
+  X.restore();
+}
+function titleHUD(t) {
+  X.save(); X.strokeStyle = 'rgba(58,215,255,.55)'; X.lineWidth = 1.5;
+  // 回る照準
+  for (const [x, y, sz] of [[46, 46, 16], [W - 46, 46, 16]]) { X.save(); X.translate(x, y); X.rotate(t * .8); X.beginPath(); X.arc(0, 0, sz, 0, Math.PI * 1.5); X.stroke(); X.beginPath(); X.moveTo(-sz - 6, 0); X.lineTo(-sz + 4, 0); X.moveTo(sz - 4, 0); X.lineTo(sz + 6, 0); X.stroke(); X.restore(); }
+  // 流れる文字
+  const tk = 'SYSTEM ONLINE  //  RANGE 01 READY  //  13 OPERATIONS  //  5 DIFFICULTY LEVELS  //  SUPPLY DROP ARMED  //  ';
+  X.save(); X.font = `700 10px ${EN}`; try { X.letterSpacing = '3px'; } catch (e) { } const tw = X.measureText(tk).width + 40; X.restore();
+  X.beginPath(); X.rect(80, 30, W - 160, 30); X.clip();
+  const off = -((t * 50) % tw); for (let k = 0; k < Math.ceil(W / tw) + 2; k++) spaced(tk, 90 + off + k * tw, 46, 10, 'rgba(58,215,255,.6)', 'left', 700, 3);
+  X.restore();
+}
+
+// ---------- ランク・星・階級が上がる演出 ----------
+// list の中身：{ kind: 'rank' | 'star' | 'class', ... }。押すと次へ、最後で閉じる
+function showPromo(list) {
+  if (!list.length) return;
+  const P = { list, i: 0, t: 0, sparks: [] };
+  const start = () => { const it = P.list[P.i]; P.t = 0; P.sparks = []; if (it.kind === 'star') { SE.upgrade(3); } else { SE.impact(); SE.fanfare(it.kind === 'class' ? 4 : 3); } haptic(60); };
+  start();
+  MODAL = {
+    promo: 1,
+    owns: id => id === 'promoNext',
+    update(dt) { P.t += dt; for (const s of P.sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 260 * dt; s.l -= dt; } P.sparks = P.sparks.filter(s => s.l > 0); },
+    draw() {
+      const it = P.list[P.i], t = P.t, cx = W / 2, cy = H * .42, col = it.col || UI.amber;
+      X.fillStyle = `rgba(2,3,8,${Math.min(.88, t * 3)})`; X.fillRect(0, 0, W, H);
+      // 回る光の帯
+      X.save(); X.translate(cx, cy); X.globalCompositeOperation = 'lighter';
+      const rays = 16; for (let k = 0; k < rays; k++) { X.save(); X.rotate(t * .35 + k * Math.PI * 2 / rays); const gg = X.createLinearGradient(0, 0, W * .6, 0); gg.addColorStop(0, col); gg.addColorStop(1, 'rgba(0,0,0,0)'); X.globalAlpha = .12 * Math.min(1, t * 2); X.fillStyle = gg; X.beginPath(); X.moveTo(0, 0); X.lineTo(W * .6, -30); X.lineTo(W * .6, 30); X.closePath(); X.fill(); X.restore(); }
+      // 衝撃の輪
+      for (let k = 0; k < 3; k++) { const p = clamp((t - k * .12) / .9, 0, 1); if (p <= 0 || p >= 1) continue; X.globalAlpha = 1 - p; X.strokeStyle = col; X.lineWidth = 6 * (1 - p) + 1; X.beginPath(); X.arc(0, 0, 40 + p * Math.min(W, H) * .6, 0, 7); X.stroke(); }
+      X.restore();
+      // 記章
+      const s = easeBack(clamp(t / .55, 0, 1)), R = 58;
+      X.save(); X.translate(cx, cy); X.scale(s, s);
+      if (it.kind === 'class') classIcon(0, 0, R * 1.5, it.to); else tierIcon(0, 0, R, it.tr);
+      X.restore();
+      // 見出し
+      const hk = clamp((t - .35) / .35, 0, 1);
+      X.save(); X.globalAlpha = hk; X.translate(0, (1 - hk) * 20);
+      const head = it.kind === 'class' ? 'PROMOTED' : it.kind === 'rank' ? 'RANK UP' : 'STAR UP';
+      X.save(); X.shadowColor = col; X.shadowBlur = 22; spaced(head, cx, cy - R - 46, 30, '#fff', 'center', 700, 10); X.restore();
+      text(it.kind === 'class' ? '昇進' : it.kind === 'rank' ? 'ランクアップ' : '星アップ', cx, cy - R - 18, 13, col, 'center', 900);
+      X.restore();
+      // 名前と星
+      const nk = clamp((t - .6) / .35, 0, 1);
+      X.save(); X.globalAlpha = nk;
+      if (it.kind === 'class') {
+        textW(CLASSES[it.to][0], cx, cy + R + 34, 30, '#fff', W - 60, 'center', 700, EN);
+        if (it.from != null) textW(CLASSES[it.from][0] + '  ▶  ' + CLASSES[it.to][0], cx, cy + R + 62, 12, UI.sub, W - 60, 'center', 700, EN);
+      } else {
+        textW(it.tr.name, cx, cy + R + 32, 30, '#fff', W - 60, 'center', 700, EN);
+        // 星を1つずつ
+        const n = Math.min(5, it.tr.s), sw = 34;
+        for (let k = 0; k < 5; k++) {
+          const sx = cx + (k - 2) * sw, sy = cy + R + 68, on = k < n, pk = clamp((t - .8 - k * .12) / .25, 0, 1);
+          X.save(); X.translate(sx, sy); const sc = on ? easeBack(pk) : 1; X.scale(sc || .001, sc || .001);
+          X.fillStyle = on ? '#ffd447' : 'rgba(255,255,255,.14)'; star(0, 0, 13, 5, .45); X.fill(); if (on) { X.strokeStyle = '#fff'; X.lineWidth = 1.2; X.stroke(); }
+          X.restore();
+          if (on && pk > 0 && !P['s' + k]) { P['s' + k] = 1; SE.flip(Math.min(6, 2 + k)); for (let q = 0; q < 10; q++) P.sparks.push({ x: sx, y: sy, vx: rnd(-160, 160), vy: rnd(-260, -40), l: rnd(.4, .9), c: q % 2 ? '#ffd447' : '#fff' }); }
+        }
+        if (it.tr.s > 5) text('+' + (it.tr.s - 5), cx + 3 * sw, cy + R + 68, 14, '#ffd447', 'left', 800, EN);
+      }
+      if (it.reward) { X.fillStyle = 'rgba(255,212,71,.12)'; shapePath('pill', cx - 150, cy + R + 96, 300, 30); X.fill(); text(it.reward, cx, cy + R + 111, 13, '#ffe9a8', 'center', 800); }
+      X.restore();
+      for (const sp of P.sparks) { X.globalAlpha = clamp(sp.l * 2, 0, 1); X.fillStyle = sp.c; X.fillRect(sp.x - 2, sp.y - 2, 4, 4); } X.globalAlpha = 1;
+      if (t > 1.2) { X.globalAlpha = .6 + .4 * Math.sin(T * 5); text(P.i < P.list.length - 1 ? '押して次へ' : '押して閉じる', cx, H - 34, 12, '#cfd6e6', 'center', 700); X.globalAlpha = 1; }
+      BTNS.push({ id: 'promoNext', x: 0, y: 0, w: W, h: H });
+    },
+    button(id) { if (id !== 'promoNext' || P.t < .8) return; P.i++; for (let k = 0; k < 5; k++) delete P['s' + k]; if (P.i >= P.list.length) MODAL = null; else start(); },
+    key(k) { if (k === 'Enter' || k === ' ' || k === 'Escape') MODAL.button('promoNext'); },
+  };
+}
+
+// ---------- 待ちの画面（オンラインの接続待ちなど） ----------
+// レーダーが回り、手順の文字が順に光る
+function waitRadar(cx, cy, r, steps, cur, col = UI.cyan) {
+  X.save(); X.translate(cx, cy);
+  X.strokeStyle = 'rgba(58,215,255,.25)'; X.lineWidth = 1;
+  for (let k = 1; k <= 3; k++) { X.beginPath(); X.arc(0, 0, r * k / 3, 0, 7); X.stroke(); }
+  X.beginPath(); X.moveTo(-r, 0); X.lineTo(r, 0); X.moveTo(0, -r); X.lineTo(0, r); X.stroke();
+  const a = T * 2.4; const g = X.createConicGradient ? X.createConicGradient(a - .9, 0, 0) : null;
+  if (g) { g.addColorStop(0, 'rgba(58,215,255,0)'); g.addColorStop(.14, 'rgba(58,215,255,.45)'); g.addColorStop(.15, 'rgba(58,215,255,0)'); X.fillStyle = g; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill(); }
+  X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.moveTo(0, 0); X.lineTo(Math.cos(a) * r, Math.sin(a) * r); X.stroke();
+  for (let k = 0; k < 3; k++) { const ba = k * 2.1 + 1, br = r * (.35 + k * .2), on = ((a - ba) % 6.283 + 6.283) % 6.283; X.globalAlpha = clamp(1 - on / 3, 0, 1); X.fillStyle = col; X.beginPath(); X.arc(Math.cos(ba) * br, Math.sin(ba) * br, 3, 0, 7); X.fill(); }
+  X.globalAlpha = 1; X.restore();
+  if (steps) steps.forEach((s, i) => { const y = cy - (steps.length - 1) * 11 + i * 22, on = i < cur, now = i === cur; X.fillStyle = on ? UI.green : now ? col : 'rgba(255,255,255,.2)'; X.beginPath(); X.arc(cx + r + 26, y, 4, 0, 7); X.fill(); textW(s, cx + r + 38, y, 12, on ? '#cfe' : now ? '#fff' : UI.sub, W - (cx + r + 50), 'left', 700); if (now) { X.globalAlpha = .5 + .5 * Math.sin(T * 6); X.strokeStyle = col; X.lineWidth = 1.5; X.beginPath(); X.arc(cx + r + 26, y, 7, 0, 7); X.stroke(); X.globalAlpha = 1; } });
+}
+// ============================================================
 //  メインループ
 // ============================================================
 let last = 0;
 const WSCN = () => (SNAME === 'play' && G ? G.Wd.scene : WORLD.indoor.scene);
-const PERF = { acc: 0, n: 0, low: false }; window.PERF = PERF;
+const PERF = { acc: 0, n: 0, low: false, scale: 1, frame: 0 }; window.PERF = PERF;
+// 重さを見て、解像度を少しずつ上げ下げする（画質「自動」のとき）。それでも重ければ「低」に
+function perfTick(dt) {
+  PERF.frame++;
+  if (SV.cfg.quality !== 'auto' || !SCENE || !SCENE.world || dt <= 0 || document.hidden) { PERF.acc = 0; PERF.n = 0; return; }
+  PERF.acc += dt; PERF.n++; if (PERF.n < 60) return;
+  const avg = PERF.acc / PERF.n; PERF.acc = 0; PERF.n = 0;
+  if (avg > 1 / 46 && PERF.scale > .6) { PERF.scale = Math.max(.6, PERF.scale - .1); applyQuality(); }
+  else if (avg > 1 / 32 && !PERF.low) { PERF.low = true; PERF.scale = .85; applyQuality(); }
+  else if (avg < 1 / 58 && PERF.scale < 1) { PERF.scale = Math.min(1, PERF.scale + .05); applyQuality(); }
+}
 function frame(now) {
   requestAnimationFrame(frame);
   const t = now / 1000; DT = Math.min(.05, Math.max(0, t - (last || t))); last = t;
   // 重い端末では自動で画質を下げる（解像度と影）
-  if (!PERF.low && SNAME === 'play' && DT > 0) { PERF.acc += DT; PERF.n++; if (PERF.n >= 90) { if (PERF.acc / PERF.n > 1 / 38 && SV.cfg.quality === 'auto') { PERF.low = true; applyQuality(); } PERF.acc = 0; PERF.n = 0; } }
+  perfTick(DT);
+  // スマホの「中」は影を3回に1回だけ描き直す
+  if (!R3.shadowMap.autoUpdate && qualityNow() !== 'low' && PERF.frame % 3 === 0) R3.shadowMap.needsUpdate = true;
   step(DT);
 }
 function render3D(dt) {
@@ -4949,7 +5297,7 @@ function render3D(dt) {
   if (SNAME === 'play' && G) cam = G.cam;
   else {
     cam = MENUCAM; cam.aspect = W / H; cam.fov = 50; cam.position.set(Math.sin(T * .11) * .5, 1.62, .4);
-    cam.rotation.set(-.07 + Math.sin(T * .13) * .02, Math.sin(T * .08) * .14, 0); cam.updateProjectionMatrix();
+    cam.rotation.set(-.07 + Math.sin(T * .13) * .02, Math.sin(T * .08) * .14, 0); if (SCENE.camFn) SCENE.camFn(cam); cam.updateProjectionMatrix();
   }
   updFx(dt);
   if (WORLD[wk].anim) WORLD[wk].anim(T);
@@ -4962,6 +5310,7 @@ function tick(dt) {
   T += dt;
   if (TR) { TR.t += dt; if (!TR.sw && TR.t >= .16) { TR.sw = true; if (SCENE && SCENE.exit) SCENE.exit(); setScene(TR.to, TR.arg); } if (TR.t >= .4) TR = null; }
   if (SCENE.update) SCENE.update(dt);
+  if (MODAL && MODAL.update) MODAL.update(dt);
   updParts(dt);
 }
 function step(dt) {
@@ -4972,7 +5321,7 @@ function step(dt) {
   X.clearRect(0, 0, W, H);
   SCENE.draw();
   if (MODAL) { BTNS = BTNS.filter(b => MODAL.owns(b.id)); MODAL.draw(); }
-  if (TOAST) { TOAST.t += dt; const a = TOAST.t < 1.6 ? 1 : 1 - (TOAST.t - 1.6) / .4; if (a <= 0) TOAST = null; else { X.save(); X.globalAlpha = a; X.font = `800 16px ${FONT}`; const w = X.measureText(TOAST.s).width + 40; X.fillStyle = 'rgba(9,12,17,.94)'; const ty = TOAST.y != null ? TOAST.y : H - 120; cham(W / 2 - w / 2, ty, w, 40, 10); X.fill(); X.fillStyle = UI.amber; X.fillRect(W / 2 - w / 2, ty + 10, 3, 20); text(TOAST.s, W / 2, ty + 21, 16, TOAST.col, 'center', 800); X.restore(); } }
+  if (TOAST && !(MODAL && MODAL.promo)) { TOAST.t += dt; const a = TOAST.t < 1.6 ? 1 : 1 - (TOAST.t - 1.6) / .4; if (a <= 0) TOAST = null; else { X.save(); X.globalAlpha = a; X.font = `800 16px ${FONT}`; const w = X.measureText(TOAST.s).width + 40; X.fillStyle = 'rgba(9,12,17,.94)'; const ty = TOAST.y != null ? TOAST.y : H - 120; cham(W / 2 - w / 2, ty, w, 40, 10); X.fill(); X.fillStyle = UI.amber; X.fillRect(W / 2 - w / 2, ty + 10, 3, 20); text(TOAST.s, W / 2, ty + 21, 16, TOAST.col, 'center', 800); X.restore(); } }
   if (TR) { const a = TR.t < .16 ? TR.t / .16 : 1 - (TR.t - .16) / .24; X.fillStyle = `rgba(3,3,8,${clamp(a, 0, 1)})`; X.fillRect(0, 0, W, H); }
   if (PORTRAIT) {
     X.fillStyle = 'rgba(3,3,8,.94)'; X.fillRect(0, 0, W, H);
@@ -4992,7 +5341,7 @@ function boot() {
   loadSave(); makeTextures(); makeTextures3(); buildIndoor(); buildOutdoor(); buildBattle(); decoTargets(); resize();
   try { if (document.fonts) { document.fonts.load('700 20px "Chakra Petch"'); document.fonts.load('italic 700 20px "Chakra Petch"'); document.fonts.load('500 20px "Chakra Petch"'); } } catch (e) { }
   applyQuality();
-  setScene('home');
+  setScene('title');
   // 最初の描画で重いシェーダーの準備を済ませておく
   try { R3.compile(WORLD.indoor.scene, MENUCAM); } catch (e) { }
   const ld = document.getElementById('load'); if (ld) ld.remove(); window.__booted = true;
@@ -5001,7 +5350,7 @@ function boot() {
 // 自動テスト用の入口（遊ぶ人には関係ありません）
 window.__ns = {
   get G() { return G; }, get SV() { return SV; }, get SNAME() { return SNAME; }, get SCENE() { return SCENE; }, get BTNS() { return BTNS; }, get TR() { return TR; }, get W() { return W; },
-  MODES, ITEMS, MISSIONS, ACH, BANNERS, DIFFS, RANKS, CLASSES, classOf, deriveMode, ONLINE, onlineHost, onlineJoin, onlineHostAccept, onlineSend, applyQuality, POST, get MODAL() { return MODAL; }, openSettings, tierOf, checkMissions, go, tryShoot, startReload, save, VMP, V3, WORLD, gunName, openRename, canHit, boardCenter,
+  MODES, ITEMS, MISSIONS, ACH, BANNERS, DIFFS, RANKS, CLASSES, classOf, deriveMode, ONLINE, onlineHost, onlineJoin, onlineHostAccept, onlineSend, applyQuality, POST, get MODAL() { return MODAL; }, showPromo, tierOf, openSettings, tierOf, checkMissions, go, tryShoot, startReload, save, VMP, V3, WORLD, gunName, openRename, canHit, boardCenter,
   sim(dt, n) { for (let i = 0; i < n; i++) { tick(dt); updFx(dt); if (SNAME === 'play' && G) updShells(dt); } },
   frame() { step(1 / 60); },
   aimAt(t, ox = 0, oy = 0) {
