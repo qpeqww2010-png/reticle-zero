@@ -1,0 +1,17 @@
+{
+  "name": "RETICLE ZERO ― エイム×ガチャ",
+  "short_name": "RETICLE ZERO",
+  "description": "FPSの射撃練習のような3Dのエイム練習ゲーム。感度合わせ・ふりかえり・トラッキングつき",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05060a",
+  "theme_color": "#0b0d12",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
